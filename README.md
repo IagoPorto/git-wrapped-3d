@@ -90,6 +90,7 @@ Without a token, `/demo` still works and `/u/<username>` shows a friendly 503 pa
 | `npm run check` | Type-check the project |
 | `npm test` | Unit tests (stats, archetypes, GitHub fetching, security headers) |
 | `npm run build` | Production build for Cloudflare Workers |
+| `npm run deploy` | Build and deploy to Cloudflare (`cf deploy`) |
 
 | Route | What you'll see |
 |---|---|
@@ -99,6 +100,16 @@ Without a token, `/demo` still works and `/u/<username>` shows a friendly 503 pa
 | `/demo` | A full wrapped built from a bundled sample of public data, works with no token |
 
 Environment variables are documented in [`.env.example`](.env.example).
+
+### Deploying
+
+The site runs on Cloudflare Workers at **[wrapped.iagoporto.com](https://wrapped.iagoporto.com)**. Name, domain and bindings live in [`cloudflare.config.ts`](cloudflare.config.ts). It's served on a custom domain only (`workersDev: false`), because the Cache API doesn't work on `*.workers.dev`.
+
+1. Log in once: `npx cf auth login`.
+2. Deploy: `npm run deploy`. The first deploy creates the Worker and the `wrapped` DNS record.
+3. Add the GitHub token as a secret in the dashboard: **Workers & Pages → git-wrapped-3d → Settings → Variables and Secrets → Add → Secret**, named `GITHUB_TOKEN`. Use a separate token from your local one. Don't pass it on the command line, where it would end up in your shell history.
+
+Try a dry run first with `npx cf deploy --dry-run`.
 
 ### Project structure
 
@@ -149,7 +160,7 @@ Found a security issue? See [`SECURITY.md`](SECURITY.md).
 
 - [x] Compute yearly stats (pure functions, checked against real data)
 - [x] Fetch live data from the GitHub API (on-demand page + edge cache)
-- [ ] Deploy to Cloudflare Workers
+- [x] Deploy config for Cloudflare Workers (`wrapped.iagoporto.com`)
 - [ ] Rate-limiting rule at the Cloudflare edge (WAF)
 - [x] Developer archetypes
 - [x] 3D celestial globe of the contribution year
