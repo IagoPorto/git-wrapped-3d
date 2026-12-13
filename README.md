@@ -26,6 +26,7 @@ Type any public GitHub username and get your year in code (contributions, streak
 - 🔎 **No sign-up.** Just type a public GitHub username.
 - 🌐 **Your year as a celestial globe.** Every day is a star: its size is how much you contributed, its position is the date and weekday. Drag to rotate, hover to read a star.
 - 🗺️ **Printable planisphere.** The same sky, flattened into a 2D star chart you can frame.
+- 🗓️ **Any year.** Jump between every year since the account was created, each with its own shareable link.
 - 📊 **Year in numbers.** Total contributions, longest streak, best day and month, PRs, reviews and issues.
 - 🧬 **Languages and top repos** you worked on this year.
 - 🎭 **Developer archetype.** Are you *The Marathoner*, *The Weekend Warrior* or *The Polyglot*? Computed from your activity with simple rules, no AI.
@@ -43,12 +44,12 @@ Type any public GitHub username and get your year in code (contributions, streak
                       ▼
               GitHub GraphQL API (public data only, 8 s timeout)
                       │
-                      ├─ normalize + cache for 6 h
+                      ├─ normalize + cache (6 h this year, 24 h past years)
                       └─ compute stats + archetype ──▶ render the 3D globe
 ```
 
 - Only **public** profile data is used. No login, no private repos.
-- Results are cached at the edge (Cloudflare Cache API, 6 h) to stay well within GitHub's API rate limits. Unknown users are cached as misses for 1 h.
+- Results are cached at the edge (Cloudflare Cache API) to stay well within GitHub's API rate limits: 6 h for the current year and 24 h for finished years, which barely change. Unknown users are cached as misses for 1 h.
 - Every error has its own page and status: invalid username (400), not found or opted out (404), too many requests (429), GitHub unreachable (503).
 - Security headers (strict CSP with `script-src 'self'`, `nosniff`, `frame-ancestors 'none'`…) are set on every page.
 
@@ -96,7 +97,8 @@ Without a token, `/demo` still works and `/u/<username>` shows a friendly 503 pa
 | Route | What you'll see |
 |---|---|
 | `/` | Landing page with the username search and a sample star chart |
-| `/u/<username>` | The live wrapped for any public GitHub user (needs `GITHUB_TOKEN`) |
+| `/u/<username>` | The live wrapped for any public GitHub user, for the current year (needs `GITHUB_TOKEN`) |
+| `/u/<username>/<year>` | The same for any year from when the account was created (2008 at the earliest) to now. The page links to every available year |
 | `/u?u=<username>` | Form fallback without JavaScript: redirects to `/u/<username>` |
 | `/demo` | A full wrapped built from a bundled sample of public data, works with no token |
 
@@ -134,7 +136,7 @@ src/
 ├── data/fixtures/             # public-data samples used in development and tests
 ├── layouts/Base.astro
 ├── middleware.ts              # adds security headers to on-demand pages
-├── pages/                     # /, /demo, /u, /u/[username], 404
+├── pages/                     # /, /demo, /u, /u/[username]/[...year], 404
 └── styles/global.css          # design tokens: paper, ink, vermilion
 public/
 ├── favicon.svg / favicon.ico  # icon (globe + vermilion star), plus PNGs for iOS/Android

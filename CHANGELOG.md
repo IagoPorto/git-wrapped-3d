@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Year selector: `/u/<username>/<year>` charts any year from when the account was created to now, with links to every year on each user page.
 - Deployment to Cloudflare Workers on `wrapped.iagoporto.com` with the `cf` CLI (`npm run deploy`).
 - Discreet link to the author's portfolio (iagoporto.com) in the footer.
 - Favicons (SVG, ICO, Apple touch, Android and maskable icons) and a web app manifest, replacing Astro's default icon.
@@ -15,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A 404 page in the atlas style.
 
 ### Changed
+- Past years are cached for 24 h instead of 6 h, since they barely change.
 - URLs have no trailing slash: `/demo` instead of `/demo/`.
 
 ### Fixed

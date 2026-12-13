@@ -69,6 +69,8 @@ export interface YearData {
   name: string | null;
   avatarUrl: string;
   year: number;
+  /** Year the account was created: the first year worth charting. */
+  joinedYear: number;
   followers: number;
   total: number;
   commits: number;
@@ -107,6 +109,7 @@ export function normalize(raw: RawYearResponse, year: number): YearData | null {
     name: u.name?.trim() || null,
     avatarUrl: safeHttps(u.avatarUrl),
     year,
+    joinedYear: Number(u.createdAt.slice(0, 4)),
     followers: u.followers.totalCount,
     total: c.contributionCalendar.totalContributions,
     commits: c.totalCommitContributions,

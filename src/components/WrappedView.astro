@@ -6,8 +6,14 @@ import type { YearData } from "../lib/github";
 import type { YearStats } from "../lib/stats";
 import { MONTHS, WEEKDAYS } from "../lib/stats";
 
-interface Props { data: YearData; stats: YearStats }
-const { data, stats } = Astro.props;
+interface Props {
+  data: YearData;
+  stats: YearStats;
+  /** Years to offer in the selector. Omit to hide it (e.g. on /demo). */
+  years?: number[];
+}
+const { data, stats, years = [] } = Astro.props;
+const yearHref = (y: number) => `/u/${encodeURIComponent(data.login)}/${y}`;
 
 const fmtDate = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -30,6 +36,20 @@ const displayName = data.name ?? data.login;
         <p class="arch-line">{stats.archetype.line}</p>
       </div>
     </div>
+    {years.length > 1 && (
+      <nav class="epochs" aria-label="Choose a year">
+        <span class="label">Epoch</span>
+        <ol>
+          {years.map((y) => (
+            <li>
+              {y === data.year
+                ? <a href={yearHref(y)} aria-current="page">{y}</a>
+                : <a href={yearHref(y)}>{y}</a>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
   </section>
 
   <section class="sky wrap">
@@ -147,6 +167,35 @@ const displayName = data.name ?? data.login;
     gap: 2rem;
     align-items: end;
     padding-top: 2rem;
+  }
+  .epochs {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--rule);
+  }
+  .epochs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .epochs a {
+    font: 500 0.85rem var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: 0.15rem 0;
+    border-bottom: 1px solid transparent;
+  }
+  .epochs a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+  .epochs a[aria-current="page"] {
+    color: var(--vermilion);
+    border-bottom: 2px solid var(--vermilion);
   }
   .observer { margin: 0 0 0.4rem; }
   .observer a { color: var(--vermilion); text-decoration: none; }

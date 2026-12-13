@@ -5,7 +5,7 @@ import { computeStats, longestStreak } from "./stats";
 const day = (date: string, count: number): Day => ({ date, count, weekday: new Date(date).getUTCDay(), week: 0 });
 
 const base = (days: Day[], extra: Partial<YearData> = {}): YearData => ({
-  login: "x", name: null, avatarUrl: "", year: 2026, followers: 0,
+  login: "x", name: null, avatarUrl: "", year: 2026, joinedYear: 2020, followers: 0,
   total: days.reduce((a, d) => a + d.count, 0),
   commits: 0, pullRequests: 0, issues: 0, reviews: 0, repoCount: 0,
   days, repos: [], ...extra,
