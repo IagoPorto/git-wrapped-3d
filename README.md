@@ -11,6 +11,8 @@ Type any public GitHub username and get your year in code (contributions, streak
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Cloudflare](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![CI](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml)
 
 🚧 **Work in progress.** Launching December 2026.
 
@@ -54,7 +56,28 @@ username ──▶ Cloudflare Worker ──▶ GitHub GraphQL API (public data o
 
 ## 🚀 Getting started
 
-> Setup instructions will be added as soon as the first version lands.
+Requires Node (version in [`.nvmrc`](.nvmrc)).
+
+```bash
+git clone https://github.com/IagoPorto/git-wrapped-3d.git
+cd git-wrapped-3d
+npm install
+npm run dev      # http://localhost:4321
+```
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run check` | Type-check the project |
+| `npm run build` | Production build |
+
+Environment variables are documented in [`.env.example`](.env.example).
+
+## 🤝 Contributing
+
+PRs are welcome! Please read [`AGENTS.md`](AGENTS.md) first. It contains the project conventions and **security rules** that apply to humans and AI agents alike. CI must be green before merging.
+
+Found a security issue? See [`SECURITY.md`](SECURITY.md).
 
 ## 🗺️ Roadmap
 
