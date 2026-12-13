@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Deployment to Cloudflare Workers on `wrapped.iagoporto.com` with the `cf` CLI (`npm run deploy`).
+- Discreet link to the author's portfolio (iagoporto.com) in the footer.
+
+### Fixed
+- Missing space before the *Source* link in the footer.
 
 ## [0.1.0] - 2026-12-13
 
