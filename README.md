@@ -29,7 +29,8 @@ Type any public GitHub username and get your year in code (contributions, streak
 - 📊 **Year in numbers.** Total contributions, longest streak, best day and month, PRs, reviews and issues.
 - 🧬 **Languages and top repos** you worked on this year.
 - 🎭 **Developer archetype.** Are you *The Marathoner*, *The Weekend Warrior* or *The Polyglot*? Computed from your activity with simple rules, no AI.
-- 🖼️ **Shareable card** for X, LinkedIn and Bluesky.
+- 🖼️ **Link previews** on X, LinkedIn, Bluesky and chat apps (Open Graph + Twitter card). Per-user cards are coming.
+- 🤖 **Agent-friendly.** Stable URLs (`/u/<username>`), stats as plain HTML text, a no-JS search form and an [`llms.txt`](public/llms.txt) that explains how to use the site.
 - 🎨 **Premium posters.** High-resolution posters and extra themes.
 
 ## 🧱 How it works
@@ -133,9 +134,23 @@ src/
 ├── data/fixtures/             # public-data samples used in development and tests
 ├── layouts/Base.astro
 ├── middleware.ts              # adds security headers to on-demand pages
-├── pages/                     # /, /demo, /u, /u/[username]
+├── pages/                     # /, /demo, /u, /u/[username], 404
 └── styles/global.css          # design tokens: paper, ink, vermilion
+public/
+├── favicon.svg / favicon.ico  # icon (globe + vermilion star), plus PNGs for iOS/Android
+├── og.png                     # 1200×630 social card
+├── site.webmanifest           # install / home-screen metadata
+├── robots.txt, sitemap.xml    # search engines (per-user pages are noindex)
+├── llms.txt                   # how AI agents should use the site
+└── _headers                   # security headers for static files
 ```
+
+## 🔎 SEO, sharing and agents
+
+- Every page has a description, canonical URL, Open Graph and Twitter `summary_large_image` tags, pointing at [`public/og.png`](public/og.png).
+- Per-user and error pages send `noindex`. They can be shared and previewed, but search engines won't list people's pages.
+- `robots.txt` allows every crawler, including AI agents. [`llms.txt`](public/llms.txt) tells them the URL pattern and status codes, and the home page has `WebApplication` JSON-LD with a `SearchAction`.
+- URLs have no trailing slash or `.html` (`/demo`, not `/demo/`).
 
 ## 🙈 Opting out
 
@@ -166,7 +181,8 @@ Found a security issue? See [`SECURITY.md`](SECURITY.md).
 - [x] 3D celestial globe of the contribution year
 - [x] Printable planisphere (2D star chart)
 - [ ] Story-style walkthrough of the year
-- [ ] Shareable card (Open Graph image)
+- [x] SEO basics, favicons, social card and `llms.txt`
+- [ ] Per-user shareable card (Open Graph image with the user's own sky)
 - [ ] Premium high-res posters and themes
 - [ ] Launch 🚀
 

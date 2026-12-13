@@ -4,6 +4,9 @@ import WrappedView from "../components/WrappedView.astro";
 import { demoData as data, demoStats as stats } from "../lib/demo";
 ---
 
-<Base title={`${data.name ?? data.login}'s ${data.year}, charted · Git Wrapped`}>
+<Base
+  title={`${data.name ?? data.login}'s ${data.year}, charted · Git Wrapped`}
+  description={`A sample wrapped: ${data.total} contributions in ${data.year}, with a longest streak of ${stats.longestStreak.length} days. Classified as ${stats.archetype.title}.`}
+>
   <WrappedView data={data} stats={stats} />
 </Base>
