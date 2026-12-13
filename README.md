@@ -102,6 +102,7 @@ Environment variables are documented in [`.env.example`](.env.example).
 ### Project structure
 
 ```
+cloudflare.config.ts           # Worker name and bindings (declares the GITHUB_TOKEN secret)
 src/
 ├── components/
 │   ├── CelestialGlobe.astro   # interactive 3D globe (Three.js)
