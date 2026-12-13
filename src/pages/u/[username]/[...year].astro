@@ -1,22 +1,26 @@
 ---
 import { env } from "cloudflare:workers";
-import Base from "../../layouts/Base.astro";
-import WrappedView from "../../components/WrappedView.astro";
-import ErrorPlate from "../../components/ErrorPlate.astro";
-import { fetchYear, isValidUsername, wrappedYear, type YearResult } from "../../lib/fetchYear";
-import { edgeCache } from "../../lib/edgeCache";
-import { allow } from "../../lib/rateLimit";
-import { OPT_OUT } from "../../lib/optout";
-import { computeStats } from "../../lib/stats";
+import Base from "../../../layouts/Base.astro";
+import WrappedView from "../../../components/WrappedView.astro";
+import ErrorPlate from "../../../components/ErrorPlate.astro";
+import { availableYears, FIRST_YEAR, fetchYear, isValidUsername, parseYear, wrappedYear, type YearResult } from "../../../lib/fetchYear";
+import { edgeCache } from "../../../lib/edgeCache";
+import { allow } from "../../../lib/rateLimit";
+import { OPT_OUT } from "../../../lib/optout";
+import { computeStats } from "../../../lib/stats";
 
 export const prerender = false;
 
+// Serves both /u/<username> (the default year) and /u/<username>/<year>.
 const username = Astro.params.username ?? "";
-const year = wrappedYear();
+const yearParam = Astro.params.year;
+const year = yearParam === undefined ? wrappedYear() : parseYear(yearParam);
 
 let result: YearResult;
 if (!isValidUsername(username)) {
   result = { ok: false, error: "invalid_username" };
+} else if (year === null) {
+  result = { ok: false, error: "invalid_year" };
 } else if (!allow(Astro.request.headers.get("cf-connecting-ip"))) {
   result = { ok: false, error: "rate_limited" };
 } else if (!env.GITHUB_TOKEN) {
@@ -27,6 +31,7 @@ if (!isValidUsername(username)) {
 
 const ERRORS = {
   invalid_username: { status: 400, title: "That's not a GitHub username.", message: "Usernames use letters, numbers and single hyphens, up to 39 characters." },
+  invalid_year: { status: 400, title: "That year isn't on the chart.", message: `Pick a year from ${FIRST_YEAR} to ${new Date().getUTCFullYear()}.` },
   opted_out: { status: 404, title: "This sky is private.", message: "The owner of this profile asked not to be charted." },
   not_found: { status: 404, title: "No such observer.", message: "We couldn't find a public GitHub profile with that name. Check the spelling and try again." },
   rate_limited: { status: 429, title: "Too many telescopes.", message: "We're getting a lot of requests right now. Give it a minute and try again." },
@@ -40,6 +45,7 @@ if (result.ok) {
   Astro.response.headers.set("Cache-Control", "no-store");
 }
 const stats = result.ok ? computeStats(result.data) : null;
+const years = result.ok ? availableYears(result.data.joinedYear) : [];
 const failure = result.ok ? null : { code: result.error.replace("_", " "), ...ERRORS[result.error] };
 ---
 
@@ -49,7 +55,7 @@ const failure = result.ok ? null : { code: result.error.replace("_", " "), ...ER
     title={`${result.data.name ?? result.data.login}'s ${result.data.year}, charted · Git Wrapped`}
     description={`${result.data.total} contributions in ${result.data.year}, with a longest streak of ${stats.longestStreak.length} days. Classified as ${stats.archetype.title}.`}
   >
-    <WrappedView data={result.data} stats={stats} />
+    <WrappedView data={result.data} stats={stats} years={years} />
   </Base>
 )}
 {failure && (

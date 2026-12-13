@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import raw from "../data/fixtures/iagoporto-2026.json";
-import { fetchYear, isValidUsername, wrappedYear, type Cache } from "./fetchYear";
+import { availableYears, CACHE_TTL_PAST_SECONDS, CACHE_TTL_SECONDS, fetchYear, isValidUsername, parseYear, wrappedYear, type Cache } from "./fetchYear";
 
 function memoryCache(): Cache & { store: Map<string, string> } {
   const store = new Map<string, string>();
@@ -84,5 +84,60 @@ describe("wrappedYear", () => {
     expect(wrappedYear(new Date("2026-12-13T00:00:00Z"))).toBe(2026);
     expect(wrappedYear(new Date("2027-01-10T00:00:00Z"))).toBe(2026);
     expect(wrappedYear(new Date("2027-11-30T00:00:00Z"))).toBe(2026);
+  });
+});
+
+describe("parseYear", () => {
+  const now = new Date("2026-12-13T00:00:00Z");
+  it.each(["2008", "2019", "2026"])("accepts %s", (y) => expect(parseYear(y, now)).toBe(Number(y)));
+  it.each(["2007", "2027", "26", "02026", "2025.0", "2025a", "", "-2025", " 2025"])("rejects %j", (y) => {
+    expect(parseYear(y, now)).toBeNull();
+  });
+});
+
+describe("availableYears", () => {
+  const now = new Date("2026-03-01T00:00:00Z");
+  it("runs from the year the user joined to the current year", () => {
+    expect(availableYears(2023, now)).toEqual([2023, 2024, 2025, 2026]);
+  });
+  it("never starts before 2008 or after the current year", () => {
+    expect(availableYears(2005, now)[0]).toBe(2008);
+    expect(availableYears(2030, now)).toEqual([2026]);
+  });
+});
+
+describe("fetchYear with years", () => {
+  const now = () => new Date("2026-12-13T00:00:00Z");
+
+  it("rejects years outside the chart without calling GitHub", async () => {
+    const fetch = vi.fn();
+    for (const y of [2007, 2027]) {
+      expect(await fetchYear("a", y, { token: "t", cache: memoryCache(), fetch, now })).toEqual({ ok: false, error: "invalid_year" });
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("asks GitHub for exactly that calendar year", async () => {
+    const fetch = vi.fn(async () => ok(raw));
+    await fetchYear("a", 2026, { token: "t", cache: memoryCache(), fetch, now });
+    const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    const { variables } = JSON.parse(init.body as string);
+    expect(variables.from).toBe("2026-01-01T00:00:00Z");
+    expect(variables.to).toBe("2026-12-31T23:59:59Z");
+  });
+
+  it("keeps finished years for 24 h and the current year for 6 h", async () => {
+    const ttls: number[] = [];
+    const cache: Cache = { get: async () => null, put: async (_k, _v, o) => void ttls.push(o.expirationTtl) };
+    const fetch = vi.fn(async () => ok(raw));
+    await fetchYear("a", 2026, { token: "t", cache, fetch, now });
+    await fetchYear("a", 2026, { token: "t", cache, fetch, now: () => new Date("2027-02-01T00:00:00Z") });
+    expect(ttls).toEqual([CACHE_TTL_SECONDS, CACHE_TTL_PAST_SECONDS]);
+    expect(CACHE_TTL_PAST_SECONDS).toBeLessThanOrEqual(24 * 60 * 60);
+  });
+
+  it("reports the year the account was created", async () => {
+    const r = await fetchYear("a", 2026, { token: "t", cache: memoryCache(), fetch: vi.fn(async () => ok(raw)), now });
+    expect(r.ok && r.data.joinedYear).toBeGreaterThanOrEqual(2008);
   });
 });

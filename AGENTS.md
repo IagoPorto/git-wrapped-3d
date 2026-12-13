@@ -8,8 +8,8 @@ Guide for AI coding agents (Claude Code, Codex, Cursor…) and humans working on
 Public web app: a user types a **public** GitHub username and gets their year in code as an interactive 3D scene, plus a shareable card. Premium posters are sold through Lemon Squeezy.
 
 - **Frontend:** Astro + TypeScript (strict) + Three.js
-- **Server:** Astro on Cloudflare Workers (`@astrojs/cloudflare`). Static pages are prerendered; `/u/[username]` renders on demand
-- **Cache:** Cloudflare Cache API (`caches.default`), 6 h TTL
+- **Server:** Astro on Cloudflare Workers (`@astrojs/cloudflare`). Static pages are prerendered; `/u/[username]/[...year]` renders on demand
+- **Cache:** Cloudflare Cache API (`caches.default`): 6 h for the current year, 24 h for past years
 - **Data:** GitHub GraphQL API, public data only
 - **Payments:** Lemon Squeezy (merchant of record)
 - **Node:** see `.nvmrc`

@@ -5,10 +5,11 @@
 ## How to use it (for agents and browser assistants)
 
 - Open `https://wrapped.iagoporto.com/u/{username}`, where `{username}` is a GitHub login (letters, numbers and single hyphens, up to 39 characters). Example: https://wrapped.iagoporto.com/u/torvalds
+- For a specific year, open `https://wrapped.iagoporto.com/u/{username}/{year}` (4 digits, from 2008 to the current year). Example: https://wrapped.iagoporto.com/u/torvalds/2020. Each user page has a "Choose a year" navigation listing every year since the account was created.
 - The search form on the home page does the same: it's a GET form at `/u?u={username}` that redirects to `/u/{username}`. It works without JavaScript.
 - Every statistic on a user page is plain HTML text (the 3D globe is decoration on top), under the heading "Observation log": total contributions, longest streak, brightest day, busiest month, active days, favourite weekday, languages, top repositories, commits, pull requests, reviews and issues. The page also names the user's archetype (for example "The Marathoner").
-- Status codes: 200 OK, 400 invalid username, 404 user not found or opted out, 429 too many requests (wait a minute), 503 GitHub unreachable.
-- Results are cached for up to 6 hours. Please don't fetch in bulk.
+- Status codes: 200 OK, 400 invalid username or year, 404 user not found or opted out, 429 too many requests (wait a minute), 503 GitHub unreachable.
+- Results are cached for up to 6 hours (24 hours for past years). Please don't fetch in bulk.
 
 ## Pages
 

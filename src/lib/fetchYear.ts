@@ -2,7 +2,10 @@
 // I/O is injected (fetch, cache, token) so this stays testable without a Worker.
 import { normalize, USERNAME_RE, YEAR_QUERY, type RawYearResponse, type YearData } from "./github";
 
-export const CACHE_TTL_SECONDS = 6 * 60 * 60; // 6 h, well under the 24 h promise
+export const CACHE_TTL_SECONDS = 6 * 60 * 60; // current year: 6 h
+export const CACHE_TTL_PAST_SECONDS = 24 * 60 * 60; // finished years barely change: 24 h, our upper limit
+/** contributionsCollection has no data before GitHub's launch year. */
+export const FIRST_YEAR = 2008;
 export const FETCH_TIMEOUT_MS = 8_000;
 
 export interface Cache {
@@ -20,17 +23,34 @@ export interface Deps {
 
 export type YearResult =
   | { ok: true; data: YearData; cached: boolean }
-  | { ok: false; error: "invalid_username" | "opted_out" | "not_found" | "rate_limited" | "upstream" };
+  | { ok: false; error: "invalid_username" | "invalid_year" | "opted_out" | "not_found" | "rate_limited" | "upstream" };
 
 export function isValidUsername(u: string): boolean {
   return USERNAME_RE.test(u);
 }
 
+/** Parse a year from the URL. Only 4-digit years from FIRST_YEAR to the current year. */
+export function parseYear(raw: string, now: Date = new Date()): number | null {
+  if (!/^\d{4}$/.test(raw)) return null;
+  const y = Number(raw);
+  return y >= FIRST_YEAR && y <= now.getUTCFullYear() ? y : null;
+}
+
+/** Years a user can pick: from the year they joined (or FIRST_YEAR) to the current year. */
+export function availableYears(joinedYear: number, now: Date = new Date()): number[] {
+  const last = now.getUTCFullYear();
+  const first = Math.min(Math.max(joinedYear, FIRST_YEAR), last);
+  return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+}
+
 export async function fetchYear(rawUsername: string, year: number, deps: Deps): Promise<YearResult> {
   const username = rawUsername.trim();
   if (!isValidUsername(username)) return { ok: false, error: "invalid_username" };
+  const now = (deps.now ?? (() => new Date()))();
+  if (parseYear(String(year), now) === null) return { ok: false, error: "invalid_year" };
 
-  const key = `y:${year}:${username.toLowerCase()}`;
+  // v2: cached entries include joinedYear
+  const key = `v2:y:${year}:${username.toLowerCase()}`;
   if (deps.optOut?.has(username.toLowerCase())) return { ok: false, error: "opted_out" };
 
   const hit = await deps.cache.get(key);
@@ -82,7 +102,8 @@ export async function fetchYear(rawUsername: string, year: number, deps: Deps): 
   const data = normalize(body, year);
   if (!data) return { ok: false, error: "not_found" };
 
-  await deps.cache.put(key, JSON.stringify(data), { expirationTtl: CACHE_TTL_SECONDS });
+  const ttl = year < now.getUTCFullYear() ? CACHE_TTL_PAST_SECONDS : CACHE_TTL_SECONDS;
+  await deps.cache.put(key, JSON.stringify(data), { expirationTtl: ttl });
   return { ok: true, data, cached: false };
 }
 
