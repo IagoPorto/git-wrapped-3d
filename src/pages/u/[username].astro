@@ -1,0 +1,58 @@
+---
+import { env } from "cloudflare:workers";
+import Base from "../../layouts/Base.astro";
+import WrappedView from "../../components/WrappedView.astro";
+import ErrorPlate from "../../components/ErrorPlate.astro";
+import { fetchYear, isValidUsername, wrappedYear, type YearResult } from "../../lib/fetchYear";
+import { edgeCache } from "../../lib/edgeCache";
+import { allow } from "../../lib/rateLimit";
+import { OPT_OUT } from "../../lib/optout";
+import { computeStats } from "../../lib/stats";
+
+export const prerender = false;
+
+const username = Astro.params.username ?? "";
+const year = wrappedYear();
+
+let result: YearResult;
+if (!isValidUsername(username)) {
+  result = { ok: false, error: "invalid_username" };
+} else if (!allow(Astro.request.headers.get("cf-connecting-ip"))) {
+  result = { ok: false, error: "rate_limited" };
+} else if (!env.GITHUB_TOKEN) {
+  result = { ok: false, error: "upstream" };
+} else {
+  result = await fetchYear(username, year, { token: env.GITHUB_TOKEN, cache: edgeCache(), optOut: OPT_OUT });
+}
+
+const ERRORS = {
+  invalid_username: { status: 400, title: "That's not a GitHub username.", message: "Usernames use letters, numbers and single hyphens, up to 39 characters." },
+  opted_out: { status: 404, title: "This sky is private.", message: "The owner of this profile asked not to be charted." },
+  not_found: { status: 404, title: "No such observer.", message: "We couldn't find a public GitHub profile with that name. Check the spelling and try again." },
+  rate_limited: { status: 429, title: "Too many telescopes.", message: "We're getting a lot of requests right now. Give it a minute and try again." },
+  upstream: { status: 503, title: "Clouds over the observatory.", message: "We couldn't reach GitHub just now. Please try again in a moment." },
+} as const;
+
+if (result.ok) {
+  Astro.response.headers.set("Cache-Control", "public, max-age=900");
+} else {
+  Astro.response.status = ERRORS[result.error].status;
+  Astro.response.headers.set("Cache-Control", "no-store");
+}
+const stats = result.ok ? computeStats(result.data) : null;
+const failure = result.ok ? null : { code: result.error.replace("_", " "), ...ERRORS[result.error] };
+---
+
+{result.ok && stats && (
+  <Base
+    title={`${result.data.name ?? result.data.login}'s ${result.data.year}, charted · Git Wrapped`}
+    description={`${result.data.total} contributions, a ${stats.longestStreak.length}-day streak. Classified as ${stats.archetype.title}.`}
+  >
+    <WrappedView data={result.data} stats={stats} />
+  </Base>
+)}
+{failure && (
+  <Base title="Observation failed · Git Wrapped">
+    <ErrorPlate code={failure.code} title={failure.title} message={failure.message} />
+  </Base>
+)}

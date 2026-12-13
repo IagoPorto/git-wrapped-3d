@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high --omit=dev
       - run: npm run check
+      - run: npm test
       - run: npm run build
 
   secrets:

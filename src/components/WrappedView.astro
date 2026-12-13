@@ -1,0 +1,296 @@
+---
+// The full wrapped for one user: header, 3D globe, observation log, printable plate.
+import CelestialGlobe from "./CelestialGlobe.astro";
+import Planisphere from "./Planisphere.astro";
+import type { YearData } from "../lib/github";
+import type { YearStats } from "../lib/stats";
+import { MONTHS, WEEKDAYS } from "../lib/stats";
+
+interface Props { data: YearData; stats: YearStats }
+const { data, stats } = Astro.props;
+
+const fmtDate = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const catalogue = `${data.year}·${data.login.toUpperCase()}`;
+const displayName = data.name ?? data.login;
+---
+<section class="plate-head wrap">
+    <div class="meta">
+      <span class="label">Catalogue Nº {catalogue}</span>
+      <span class="label">Plate II · The celestial globe</span>
+    </div>
+    <div class="title-row">
+      <div>
+        <p class="observer label">Observed: <a href={`https://github.com/${data.login}`}>@{data.login}</a></p>
+        <h1>{displayName}</h1>
+      </div>
+      <div class="archetype">
+        <span class="label">Classified as</span>
+        <p class="arch-title">{stats.archetype.title}</p>
+        <p class="arch-line">{stats.archetype.line}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sky wrap">
+    <CelestialGlobe data={data} stats={stats} />
+  </section>
+
+  <section class="log wrap" aria-labelledby="log-title">
+    <h2 id="log-title" class="label">Observation log</h2>
+
+    <dl class="figures">
+      <div class="fig major">
+        <dt>I. Total magnitude</dt>
+        <dd><span class="num big">{data.total.toLocaleString("en")}</span><span class="unit">contributions</span></dd>
+      </div>
+      <div class="fig">
+        <dt>II. Longest chain</dt>
+        <dd>
+          <span class="num big accent">{stats.longestStreak.length}</span><span class="unit">days</span>
+          {stats.longestStreak.length > 0 && <span class="note num">{fmtDate(stats.longestStreak.start)} → {fmtDate(stats.longestStreak.end)}</span>}
+        </dd>
+      </div>
+      <div class="fig">
+        <dt>III. Brightest night</dt>
+        <dd>
+          <span class="num big">{stats.bestDay.count}</span><span class="unit">on {fmtDate(stats.bestDay.date)}</span>
+        </dd>
+      </div>
+      <div class="fig">
+        <dt>IV. Season of activity</dt>
+        <dd>
+          <span class="word">{MONTHS[stats.bestMonth.month]}</span>
+          <span class="note num">{stats.bestMonth.count} contributions</span>
+        </dd>
+      </div>
+      <div class="fig">
+        <dt>V. Visible nights</dt>
+        <dd><span class="num big">{stats.activeDays}</span><span class="unit">of {data.days.length}</span></dd>
+      </div>
+      <div class="fig">
+        <dt>VI. Favoured day</dt>
+        <dd>
+          <span class="word">{WEEKDAYS[stats.busiestWeekday]}</span>
+          <span class="note num">{pct(stats.weekendShare)} on weekends</span>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="tables">
+      <div>
+        <h3 class="label">VII. Spectral composition</h3>
+        <ul class="spectrum">
+          {stats.languages.length === 0 && <li class="empty">No languages recorded.</li>}
+          {stats.languages.slice(0, 6).map((l, i) => (
+            <li>
+              <span class="lang">{l.name}</span>
+              <span class={`bar hatch-${i % 4}`} style={`--w:${(l.share * 100).toFixed(1)}%`}></span>
+              <span class="num">{pct(l.share)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3 class="label">VIII. Principal bodies</h3>
+        <ol class="bodies">
+          {stats.topRepos.map((r) => (
+            <li>
+              <a href={`https://github.com/${r.name}`}>{r.name.split("/")[1]}</a>
+              <span class="owner label">{r.name.split("/")[0]}</span>
+              <span class="num">{r.contributions}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div>
+        <h3 class="label">IX. Other observations</h3>
+        <ul class="other num">
+          <li><span>Commits</span><span>{data.commits}</span></li>
+          <li><span>Pull requests</span><span>{data.pullRequests}</span></li>
+          <li><span>Reviews</span><span>{data.reviews}</span></li>
+          <li><span>Issues</span><span>{data.issues}</span></li>
+          <li><span>Repositories</span><span>{data.repoCount}</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="print wrap" aria-labelledby="print-title">
+    <div class="print-plate">
+      <Planisphere data={data} stats={stats} size={520} />
+    </div>
+    <div class="print-copy">
+      <p class="label">Plate III · For the wall</p>
+      <h2 id="print-title">Take your sky home.</h2>
+      <p>
+        A high-resolution planisphere of your year, ready to print and frame.
+        Paper-toned, archival ink, your name set in the cartouche.
+      </p>
+      <button type="button" disabled>Prints open soon</button>
+    </div>
+  </section>
+
+
+<style>
+  .plate-head { padding-top: 2.5rem; }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .title-row {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 24rem);
+    gap: 2rem;
+    align-items: end;
+    padding-top: 2rem;
+  }
+  .observer { margin: 0 0 0.4rem; }
+  .observer a { color: var(--vermilion); text-decoration: none; }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.8rem, 7.5vw, 6.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    font-weight: 360;
+    font-variation-settings: "opsz" 144, "SOFT" 30;
+  }
+  .archetype {
+    padding: 1rem 0 0.2rem 1.25rem;
+    border-left: 2px solid var(--vermilion);
+  }
+  .arch-title {
+    margin: 0.3rem 0 0.35rem;
+    font-size: 1.9rem;
+    line-height: 1.05;
+    font-style: italic;
+    font-weight: 400;
+    font-variation-settings: "opsz" 72, "SOFT" 100, "WONK" 1;
+  }
+  .arch-line { margin: 0; color: var(--ink-2); line-height: 1.45; font-variation-settings: "opsz" 14; }
+
+  .sky { padding-block: 1.5rem 3rem; }
+
+  .log { border-top: 1px solid var(--ink); padding-top: 0.8rem; }
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 1.5rem 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .fig {
+    padding: 1.3rem 1.25rem 1.5rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .fig:not(:nth-child(3n + 1)) { padding-left: 1.25rem; border-left: 1px solid var(--rule); }
+  dt { font: 500 0.7rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+  dd { margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
+  .big { font-size: clamp(2.4rem, 4.5vw, 3.6rem); font-weight: 400; letter-spacing: -0.04em; line-height: 1; }
+  .accent { color: var(--vermilion); }
+  .unit { font-style: italic; color: var(--ink-2); font-variation-settings: "opsz" 24; }
+  .word { font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 380; letter-spacing: -0.02em; line-height: 1.05; font-variation-settings: "opsz" 96; }
+  .note { flex-basis: 100%; font-size: 0.78rem; color: var(--ink-soft); }
+
+  .tables {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 0.8fr;
+    gap: 2.5rem;
+    padding-top: 2.5rem;
+  }
+  .tables h3 { margin: 0 0 1rem; }
+  .spectrum, .bodies, .other { list-style: none; margin: 0; padding: 0; }
+  .spectrum li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 3rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+  }
+  .lang { font-variation-settings: "opsz" 18; }
+  .bar {
+    height: 0.8rem;
+    width: var(--w);
+    min-width: 2px;
+    border: 1px solid var(--ink);
+  }
+  .hatch-0 { background: var(--ink); }
+  .hatch-1 { background: repeating-linear-gradient(135deg, var(--ink) 0 1.2px, transparent 1.2px 4px); }
+  .hatch-2 { background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 3.5px); }
+  .hatch-3 { background: radial-gradient(var(--ink) 0.8px, transparent 1px) 0 0 / 4px 4px; }
+  .spectrum .num { text-align: right; font-size: 0.85rem; }
+
+  .bodies { counter-reset: body; }
+  .bodies li {
+    counter-increment: body;
+    display: grid;
+    grid-template-columns: 1.6rem 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .bodies li::before {
+    content: counter(body, upper-roman);
+    grid-row: span 2;
+    font: 500 0.7rem var(--mono);
+    color: var(--vermilion);
+    padding-top: 0.3rem;
+  }
+  .bodies a { text-decoration: none; font-size: 1.1rem; font-variation-settings: "opsz" 24; }
+  .bodies .num { grid-row: 1; grid-column: 3; font-size: 0.85rem; }
+  .owner { grid-column: 2; font-size: 0.6rem; }
+
+  .other li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.45rem 0;
+    border-bottom: 1px dotted var(--rule);
+    font-size: 0.85rem;
+  }
+
+  .print {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+    margin-top: 5rem;
+    padding: 3rem var(--gutter);
+    border: 1px solid var(--ink);
+    outline: 1px solid var(--ink);
+    outline-offset: 5px;
+  }
+  .print-plate { justify-self: center; width: 100%; max-width: 520px; }
+  .print-copy h2 {
+    margin: 0.75rem 0 1rem;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1;
+    font-weight: 360;
+    letter-spacing: -0.025em;
+    font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 1;
+    font-style: italic;
+  }
+  .print-copy p:not(.label) { max-width: 28rem; line-height: 1.55; color: var(--ink-2); font-variation-settings: "opsz" 14; }
+  .print-copy button {
+    margin-top: 1rem;
+    padding: 0.9rem 1.3rem;
+    border: 1px solid var(--ink);
+    background: transparent;
+    font: 500 0.8rem var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 900px) {
+    .title-row, .print { grid-template-columns: minmax(0, 1fr); }
+    .meta { flex-direction: column; gap: 0.25rem; }
+    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fig:not(:nth-child(3n + 1)) { padding-left: 0; border-left: 0; }
+    .fig:nth-child(even) { padding-left: 1.25rem; border-left: 1px solid var(--rule); }
+    .tables { grid-template-columns: 1fr; }
+  }
+</style>

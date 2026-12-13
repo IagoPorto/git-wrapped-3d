@@ -1,0 +1,49 @@
+---
+interface Props {
+  code: string;
+  title: string;
+  message: string;
+}
+const { code, title, message } = Astro.props;
+---
+
+<section class="error wrap">
+  <p class="label">Observation failed · {code}</p>
+  <h1>{title}</h1>
+  <p class="msg">{message}</p>
+  <a class="back" href="/">← Chart another sky</a>
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="90" fill="none" stroke="var(--ink)" stroke-width="0.8" />
+    <circle cx="100" cy="100" r="60" fill="none" stroke="var(--rule)" stroke-width="0.8" stroke-dasharray="2 4" />
+    <circle cx="100" cy="100" r="30" fill="none" stroke="var(--rule)" stroke-width="0.8" stroke-dasharray="2 4" />
+    <path d="M100 10v180M10 100h180" stroke="var(--rule)" stroke-width="0.6" />
+    <circle cx="100" cy="100" r="2" fill="var(--vermilion)" />
+  </svg>
+</section>
+
+<style>
+  .error {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    column-gap: 3rem;
+    align-items: center;
+    padding-block: clamp(3rem, 10vw, 7rem);
+  }
+  .error > :not(svg) { grid-column: 1; }
+  svg { grid-column: 2; grid-row: 1 / span 4; width: 100%; }
+  h1 {
+    margin: 0.8rem 0 1rem;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-weight: 360;
+    font-style: italic;
+    font-variation-settings: "opsz" 144, "SOFT" 80, "WONK" 1;
+  }
+  .msg { max-width: 34rem; font-size: 1.15rem; line-height: 1.55; color: var(--ink-2); margin: 0 0 2rem; }
+  .back { font: 500 0.82rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  @media (max-width: 700px) {
+    .error { grid-template-columns: minmax(0, 1fr); }
+    svg { display: none; }
+  }
+</style>

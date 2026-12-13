@@ -24,3 +24,6 @@ npm-debug.log*
 
 # local Claude Code config
 .claude/
+
+# Cloudflare build output
+.cloudflare/
