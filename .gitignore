@@ -21,3 +21,6 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# local Claude Code config
+.claude/

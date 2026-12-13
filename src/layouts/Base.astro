@@ -1,0 +1,91 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = "Git Wrapped 3D: your year in code, charted like the night sky",
+  description = "Type any public GitHub username and get your year in code as an interactive celestial chart.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#efe8d8" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="masthead wrap">
+      <a href="/" class="mark">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1" />
+          <ellipse cx="12" cy="12" rx="4.5" ry="10.5" fill="none" stroke="currentColor" stroke-width="0.8" />
+          <path d="M1.5 12h21" stroke="currentColor" stroke-width="0.8" />
+          <circle cx="16.4" cy="7.2" r="1.6" fill="#cf4527" />
+        </svg>
+        <span>Git Wrapped</span>
+      </a>
+      <span class="label">A celestial atlas of code · Vol. 2026</span>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="colophon wrap">
+      <p class="label">
+        Set in Fraunces &amp; IBM Plex Mono. Charted from public GitHub data only.
+      </p>
+      <p class="label">
+        Independent project, not affiliated with GitHub, Inc. ·
+        <a href="https://github.com/IagoPorto/git-wrapped-3d">Source</a>
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .masthead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem 0.9rem;
+    border-bottom: 1px solid var(--ink);
+    box-shadow: 0 3px 0 -2px var(--ink); /* double rule, like an old plate */
+  }
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-variation-settings: "opsz" 24, "SOFT" 50, "WONK" 1;
+    letter-spacing: -0.01em;
+  }
+  .mark svg { translate: 0 1px; }
+  .colophon {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 6rem;
+    padding-block: 1.25rem 2rem;
+    border-top: 1px solid var(--rule);
+  }
+  .colophon p { margin: 0; }
+  @media (max-width: 640px) {
+    .masthead .label { display: none; }
+  }
+</style>

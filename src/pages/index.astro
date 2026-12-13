@@ -1,16 +1,211 @@
 ---
+import Base from "../layouts/Base.astro";
+import Planisphere from "../components/Planisphere.astro";
+import { demoData, demoStats } from "../lib/demo";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base>
+  <section class="hero wrap">
+    <div class="copy">
+      <p class="label">Plate I · Instructions for the observer</p>
+      <h1>
+        Your year in code,<br />
+        <em>charted like the night&nbsp;sky.</em>
+      </h1>
+      <p class="lede">
+        Every day you pushed something becomes a star. The busier the day, the brighter it burns.
+        Your longest streak turns into a constellation. Type a GitHub username and we'll plot the whole year.
+      </p>
+
+      <form class="observe" action="/demo" method="get" id="observe">
+        <label for="username" class="label">Observer</label>
+        <div class="field">
+          <span class="prefix num">github.com/</span>
+          <input
+            id="username"
+            name="u"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+            maxlength="39"
+            pattern="[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}"
+            placeholder="your-username"
+          />
+          <button type="submit">Chart my year <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="hint label">Public profiles only · no login · forgotten within 24 h</p>
+      </form>
+    </div>
+
+    <div class="specimen">
+      <Planisphere data={demoData} stats={demoStats} label={`Specimen: the year of @${demoData.login}`} />
+    </div>
+  </section>
+
+  <section class="legend wrap" aria-labelledby="legend-title">
+    <h2 id="legend-title" class="label">Key to the chart</h2>
+    <ol>
+      <li>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="1" fill="var(--ink-soft)" /><circle cx="12" cy="14" r="2.4" fill="var(--ink)" /><circle cx="27" cy="25" r="5" fill="var(--ink)" /></svg>
+        <div>
+          <h3>Magnitude</h3>
+          <p>One star per day. Its size is how many contributions you made: commits, pull requests, issues and reviews.</p>
+        </div>
+      </li>
+      <li>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--ink)" stroke-width="0.8" /><circle cx="20" cy="20" r="11" fill="none" stroke="var(--rule)" stroke-width="0.8" /><circle cx="20" cy="20" r="5" fill="none" stroke="var(--rule)" stroke-width="0.8" /><path d="M20 3v34" stroke="var(--rule)" stroke-width="0.8" /></svg>
+        <div>
+          <h3>Coordinates</h3>
+          <p>The year turns clockwise from January at the top. Each ring is a day of the week, Sunday at the centre.</p>
+        </div>
+      </li>
+      <li>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><polyline points="6,30 14,22 21,25 28,13 34,9" fill="none" stroke="var(--vermilion)" stroke-width="1" /><circle cx="6" cy="30" r="2" fill="var(--vermilion)" /><circle cx="14" cy="22" r="2.6" fill="var(--vermilion)" /><circle cx="21" cy="25" r="1.8" fill="var(--vermilion)" /><circle cx="28" cy="13" r="3" fill="var(--vermilion)" /><circle cx="34" cy="9" r="2" fill="var(--vermilion)" /></svg>
+        <div>
+          <h3>Constellation</h3>
+          <p>Your longest unbroken streak, traced in red. Then rotate the whole sky in 3D and find your archetype.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+</Base>
+
+<script>
+  // Progressive enhancement: send users to /demo until per-user pages exist.
+  const form = document.getElementById("observe") as HTMLFormElement | null;
+  form?.addEventListener("submit", (e) => {
+    const input = form.querySelector("input") as HTMLInputElement;
+    input.value = input.value.trim().replace(/^@/, "");
+    if (!input.checkValidity()) {
+      e.preventDefault();
+      input.reportValidity();
+    }
+  });
+</script>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    padding-block: clamp(3rem, 8vw, 6.5rem) 4rem;
+  }
+  h1 {
+    margin: 1.1rem 0 1.5rem;
+    font-size: clamp(2.6rem, 5.6vw, 4.9rem);
+    line-height: 0.98;
+    letter-spacing: -0.028em;
+    font-weight: 380;
+    font-variation-settings: "opsz" 144, "SOFT" 20, "WONK" 0;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 300;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+    color: var(--ink-2);
+  }
+  .lede {
+    max-width: 34rem;
+    margin: 0 0 2.5rem;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    font-variation-settings: "opsz" 14;
+    color: var(--ink-2);
+  }
+
+  .observe { max-width: 34rem; }
+  .observe > .label { display: block; margin-bottom: 0.5rem; }
+  .field {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--ink);
+    background: rgb(255 255 255 / 0.25);
+  }
+  .prefix {
+    display: flex;
+    align-items: center;
+    padding-left: 0.85rem;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    user-select: none;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.95rem 0.5rem 0.95rem 0.15rem;
+    border: 0;
+    background: transparent;
+    font: 500 1rem var(--mono);
+    color: var(--ink);
+  }
+  input::placeholder { color: rgb(27 35 64 / 0.35); }
+  input:focus { outline: none; }
+  .field:focus-within { box-shadow: 4px 4px 0 var(--ink); }
+  button {
+    padding: 0 1.25rem;
+    border: 0;
+    border-left: 1px solid var(--ink);
+    background: var(--vermilion);
+    color: var(--paper);
+    font: 500 0.82rem var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--ink); }
+  .hint { margin-top: 0.8rem; font-size: 0.62rem; }
+
+  .specimen { justify-self: center; width: 100%; max-width: 600px; }
+
+  .legend {
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .legend ol {
+    list-style: none;
+    counter-reset: key;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+  }
+  .legend li {
+    counter-increment: key;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .legend svg { width: 44px; height: 44px; }
+  .legend h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.3rem;
+    font-weight: 500;
+    font-variation-settings: "opsz" 36, "SOFT" 50;
+  }
+  .legend h3::before {
+    content: counter(key, upper-roman) ". ";
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--vermilion);
+    vertical-align: 0.25em;
+  }
+  .legend p { margin: 0; line-height: 1.5; color: var(--ink-2); font-variation-settings: "opsz" 14; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .legend ol { grid-template-columns: 1fr; gap: 1.75rem; }
+  }
+  @media (max-width: 480px) {
+    .prefix { display: none; }
+    input { padding-left: 0.85rem; }
+    button { padding: 0 0.85rem; letter-spacing: 0.04em; }
+  }
+</style>

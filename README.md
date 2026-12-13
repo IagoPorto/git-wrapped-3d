@@ -81,9 +81,11 @@ Found a security issue? See [`SECURITY.md`](SECURITY.md).
 
 ## 🗺️ Roadmap
 
-- [ ] Fetch and compute yearly stats from the GitHub API
-- [ ] Developer archetypes
-- [ ] 3D scene of the contribution year
+- [x] Compute yearly stats (pure functions, checked against real data)
+- [ ] Fetch live data from the GitHub API (Cloudflare Worker + KV cache)
+- [x] Developer archetypes
+- [x] 3D celestial globe of the contribution year
+- [x] Printable planisphere (2D star chart)
 - [ ] Story-style walkthrough of the year
 - [ ] Shareable card (Open Graph image)
 - [ ] Premium high-res posters and themes
