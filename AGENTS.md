@@ -8,7 +8,8 @@ Guide for AI coding agents (Claude Code, Codex, Cursor…) and humans working on
 Public web app: a user types a **public** GitHub username and gets their year in code as an interactive 3D scene, plus a shareable card. Premium posters are sold through Lemon Squeezy.
 
 - **Frontend:** Astro + TypeScript (strict) + Three.js
-- **API:** Cloudflare Workers, with KV for the cache
+- **Server:** Astro on Cloudflare Workers (`@astrojs/cloudflare`). Static pages are prerendered; `/u/[username]` renders on demand
+- **Cache:** Cloudflare Cache API (`caches.default`), 6 h TTL
 - **Data:** GitHub GraphQL API, public data only
 - **Payments:** Lemon Squeezy (merchant of record)
 - **Node:** see `.nvmrc`
@@ -19,17 +20,18 @@ Public web app: a user types a **public** GitHub username and gets their year in
 npm install          # install dependencies
 npm run dev          # dev server (agents: `npx astro dev --background`; stop with `npx astro dev stop`)
 npm run check        # type-check (must pass)
+npm test             # unit tests (must pass)
 npm run build        # production build (must pass)
 ```
 
-Before saying a task is done, run `npm run check` and `npm run build`. Both must pass. CI runs them on every push and PR.
+Before saying a task is done, run `npm run check`, `npm test` and `npm run build`. All must pass. CI runs them on every push and PR.
 
 ## 🔒 Security rules (non-negotiable)
 
 ### Secrets
 1. **Never commit secrets.** That covers tokens, API keys, webhook secrets, `.env` and `.dev.vars`. Use `.env.example` with placeholder values to document the variables you need.
 2. **Never read, print, log or echo the values in `.env` or `.dev.vars`.** Refer to variables by name only.
-3. The **GitHub token lives only on the server** (Worker secret: `wrangler secret put GITHUB_TOKEN`). It must never reach the browser, the client bundle, `PUBLIC_*` env vars, HTML or error messages.
+3. The **GitHub token lives only on the server** (a Worker secret named `GITHUB_TOKEN`; locally in `.dev.vars`). It must never reach the browser, the client bundle, `PUBLIC_*` env vars, HTML or error messages.
 4. The GitHub token must be a **fine-grained token with no permissions** (public data only). Never ask for or use a token with write scopes.
 5. If a secret is ever committed, **stop and tell the human**. It must be revoked and rotated. Rewriting git history is not enough.
 
@@ -45,7 +47,7 @@ Before saying a task is done, run `npm run check` and `npm run build`. Both must
 12. Respect opt-outs: keep a blocklist of usernames that asked to be excluded, checked before fetching.
 
 ### Abuse and cost protection
-13. **Cache every GitHub response** in KV and always check the cache before calling GitHub.
+13. **Cache every GitHub response** (see `src/lib/edgeCache.ts`) and always check the cache before calling GitHub.
 14. **Rate-limit** the API per IP, and handle GitHub `403`/`429` and rate-limit headers gracefully: show a friendly error and never retry in a loop.
 15. Set timeouts on every outbound `fetch`.
 
@@ -55,7 +57,7 @@ Before saying a task is done, run `npm run check` and `npm run build`. Both must
 18. Never handle or store card data. Checkout always happens on Lemon Squeezy.
 
 ### Web hardening
-19. Send security headers: a `Content-Security-Policy` that allows nothing beyond what's needed (no `unsafe-eval`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `Permissions-Policy`.
+19. Send security headers (defined once in `src/lib/securityHeaders.ts`, mirrored in `public/_headers`, kept in sync by a test): a `Content-Security-Policy` that allows nothing beyond what's needed (no `unsafe-eval`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `Permissions-Policy`.
 20. API CORS: allow only the site's own origin. Never use `*` on endpoints that cost money or quota.
 21. Error responses must not leak stack traces, tokens or upstream response bodies.
 
@@ -71,6 +73,7 @@ Before saying a task is done, run `npm run check` and `npm run build`. Both must
 - One topic per PR. Keep PRs small enough to review in a few minutes.
 - **Every PR updates `README.md` when it changes what the project does or how to use it**: roadmap checkboxes, features, setup, scripts and environment variables. If nothing user-facing changed, say so in the PR description.
 - PR description: what changed, why, how it was checked, and screenshots for visual changes.
+- Add user-facing changes to `CHANGELOG.md` under `Unreleased`. Releases bump `package.json` (SemVer), move `Unreleased` to the new version and get a `vX.Y.Z` tag after merging.
 - CI must be green before merging. Prefer squash merge, and delete the branch after merging.
 - Agents open PRs but **do not merge them** unless the human explicitly asks.
 

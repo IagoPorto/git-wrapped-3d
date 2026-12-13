@@ -12,9 +12,10 @@ Type any public GitHub username and get your year in code (contributions, streak
 [![Cloudflare](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/package-json/v/IagoPorto/git-wrapped-3d?label=version)](CHANGELOG.md)
 [![CodeQL](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml)
 
-🚧 **Work in progress.** Launching December 2026. Right now the site renders a sample year (`/demo`); live data for any username is next.
+🚧 **Work in progress.** Launching December 2026. Live charts work locally with a GitHub token; the public deployment is next.
 
 </div>
 
@@ -34,24 +35,30 @@ Type any public GitHub username and get your year in code (contributions, streak
 ## 🧱 How it works
 
 ```
-username ──▶ Cloudflare Worker ──▶ GitHub GraphQL API (public data only)
-                    │
-                    ├─ computes stats + archetype
-                    └─ caches result
-                              │
-                              ▼
-               Astro + Three.js renders your 3D year
+/u/<username> ──▶ Astro on a Cloudflare Worker
+                      │  1. validate username (400 if invalid)
+                      │  2. per-IP burst limit, opt-out list
+                      │  3. edge cache hit? ──▶ render
+                      ▼
+              GitHub GraphQL API (public data only, 8 s timeout)
+                      │
+                      ├─ normalize + cache for 6 h
+                      └─ compute stats + archetype ──▶ render the 3D globe
 ```
 
 - Only **public** profile data is used. No login, no private repos.
-- Results are cached to stay well within GitHub's API rate limits.
+- Results are cached at the edge (Cloudflare Cache API, 6 h) to stay well within GitHub's API rate limits. Unknown users are cached as misses for 1 h.
+- Every error has its own page and status: invalid username (400), not found or opted out (404), too many requests (429), GitHub unreachable (503).
+- Security headers (strict CSP with `script-src 'self'`, `nosniff`, `frame-ancestors 'none'`…) are set on every page.
 
 ## 🛠️ Tech stack
 
 | Layer | Tech |
 |---|---|
 | Frontend | [Astro](https://astro.build), [Three.js](https://threejs.org), TypeScript |
-| API | Cloudflare Workers + KV cache |
+| Server | Astro on Cloudflare Workers ([`@astrojs/cloudflare`](https://docs.astro.build/en/guides/integrations-guide/cloudflare/)) |
+| Cache | Cloudflare Cache API |
+| Tests | [Vitest](https://vitest.dev) |
 | Data | GitHub GraphQL API |
 | Payments | Lemon Squeezy |
 
@@ -63,38 +70,65 @@ Requires Node (version in [`.nvmrc`](.nvmrc)).
 git clone https://github.com/IagoPorto/git-wrapped-3d.git
 cd git-wrapped-3d
 npm install
-npm run dev      # http://localhost:4321
+cp .env.example .dev.vars   # then put your GitHub token in .dev.vars
+npm run dev                 # http://localhost:4321
 ```
+
+### GitHub token
+
+Live charts need a GitHub token to call the GraphQL API. It only reads public data, so it needs **no permissions at all**:
+
+1. Go to **GitHub → Settings → Developer settings → [Fine-grained tokens](https://github.com/settings/personal-access-tokens/new)**.
+2. Name it `git-wrapped`, choose an expiration, set *Repository access* to **Public repositories (read-only)** and add **no permissions**.
+3. Paste it into `.dev.vars` as `GITHUB_TOKEN=…`. The file is git-ignored. Never commit it.
+
+Without a token, `/demo` still works and `/u/<username>` shows a friendly 503 page.
 
 | Script | What it does |
 |---|---|
 | `npm run dev` | Start the dev server |
 | `npm run check` | Type-check the project |
-| `npm run build` | Production build |
+| `npm test` | Unit tests (stats, archetypes, GitHub fetching, security headers) |
+| `npm run build` | Production build for Cloudflare Workers |
 
 | Route | What you'll see |
 |---|---|
 | `/` | Landing page with the username search and a sample star chart |
-| `/demo` | A full wrapped (3D globe, observation log, printable chart) built from a sample of public data |
+| `/u/<username>` | The live wrapped for any public GitHub user (needs `GITHUB_TOKEN`) |
+| `/u?u=<username>` | Form fallback without JavaScript: redirects to `/u/<username>` |
+| `/demo` | A full wrapped built from a bundled sample of public data, works with no token |
 
 Environment variables are documented in [`.env.example`](.env.example).
 
 ### Project structure
 
 ```
+cloudflare.config.ts           # Worker name and bindings (declares the GITHUB_TOKEN secret)
 src/
 ├── components/
 │   ├── CelestialGlobe.astro   # interactive 3D globe (Three.js)
-│   └── Planisphere.astro      # 2D printable star chart (SVG)
+│   ├── Planisphere.astro      # 2D printable star chart (SVG)
+│   ├── WrappedView.astro      # the full wrapped for one user
+│   └── ErrorPlate.astro       # error pages in the atlas style
 ├── lib/
 │   ├── github.ts              # GraphQL query, types, normalization
+│   ├── fetchYear.ts           # validation, cache, GitHub call, error mapping
 │   ├── stats.ts               # pure stats + rule-based archetypes
-│   └── demo.ts                # sample data for the demo
-├── data/fixtures/             # public-data samples used in development
+│   ├── edgeCache.ts           # Cloudflare Cache API adapter
+│   ├── rateLimit.ts           # per-IP burst limiter
+│   ├── securityHeaders.ts     # CSP and friends (mirrored in public/_headers)
+│   ├── optout.ts              # usernames excluded on request
+│   └── demo.ts                # sample data for /demo
+├── data/fixtures/             # public-data samples used in development and tests
 ├── layouts/Base.astro
-├── pages/                     # / and /demo
+├── middleware.ts              # adds security headers to on-demand pages
+├── pages/                     # /, /demo, /u, /u/[username]
 └── styles/global.css          # design tokens: paper, ink, vermilion
 ```
+
+## 🙈 Opting out
+
+Don't want your profile charted? Open an issue and it will be added to [`src/lib/optout.ts`](src/lib/optout.ts).
 
 ## 🎨 Design
 
@@ -106,14 +140,17 @@ PRs are welcome! Please read [`AGENTS.md`](AGENTS.md) first. It contains the pro
 
 - Work in a branch (`feat/…`, `fix/…`, `chore/…`, `docs/…`) and open a pull request. Nothing is committed straight to `main`.
 - Update this README in the same PR whenever you change features, setup or the roadmap.
-- CI (type-check, build, audit, secret scan, CodeQL) must be green before merging.
+- Add your change to the `Unreleased` section of [`CHANGELOG.md`](CHANGELOG.md). Releases bump the version in `package.json` ([SemVer](https://semver.org/)) and are tagged `vX.Y.Z`.
+- CI (type-check, tests, build, audit, secret scan, CodeQL) must be green before merging.
 
 Found a security issue? See [`SECURITY.md`](SECURITY.md).
 
 ## 🗺️ Roadmap
 
 - [x] Compute yearly stats (pure functions, checked against real data)
-- [ ] Fetch live data from the GitHub API (Cloudflare Worker + KV cache)
+- [x] Fetch live data from the GitHub API (on-demand page + edge cache)
+- [ ] Deploy to Cloudflare Workers
+- [ ] Rate-limiting rule at the Cloudflare edge (WAF)
 - [x] Developer archetypes
 - [x] 3D celestial globe of the contribution year
 - [x] Printable planisphere (2D star chart)

@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). Until 1.0.0, minor versions may include breaking changes.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-13
+
+First working version: any public GitHub username gets a live wrapped.
+
+### Added
+- Live wrapped at `/u/<username>`, rendered on demand on Cloudflare Workers with data from the GitHub GraphQL API.
+- Edge cache (Cloudflare Cache API): 6 h for results, 1 h for unknown users.
+- Username validation, opt-out list, per-IP burst limiter and an 8 s timeout on GitHub calls.
+- Error pages in the atlas style: invalid username (400), not found or opted out (404), too many requests (429), GitHub unreachable (503).
+- Security headers on every page (strict CSP with `script-src 'self'`), defined once and mirrored in `public/_headers`.
+- Landing search goes to the live page, with a no-JavaScript fallback at `/u?u=<username>`.
+- Unit tests with Vitest (29 tests), run in CI.
+- `cloudflare.config.ts` declaring the `GITHUB_TOKEN` secret.
+
+### Earlier work included in this release
+- Celestial-atlas design: landing page, 3D celestial globe (Three.js) and printable planisphere (SVG).
+- Pure stats and rule-based developer archetypes.
+- Sample wrapped at `/demo` built from bundled public data.
+- Agent and security rules (`AGENTS.md`), CI with type-check, build, audit, gitleaks and CodeQL.
+
+[Unreleased]: https://github.com/IagoPorto/git-wrapped-3d/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/IagoPorto/git-wrapped-3d/releases/tag/v0.1.0

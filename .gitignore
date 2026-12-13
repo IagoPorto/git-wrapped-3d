@@ -11,6 +11,7 @@ dist/
 .env.*
 !.env.example
 .dev.vars
+.dev.vars.*
 
 # logs
 *.log
@@ -24,3 +25,6 @@ npm-debug.log*
 
 # local Claude Code config
 .claude/
+
+# Cloudflare build output
+.cloudflare/
