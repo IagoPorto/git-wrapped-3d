@@ -2,9 +2,9 @@
 
 # 🌌 Git Wrapped 3D
 
-**Your year on GitHub, turned into an interactive 3D world.**
+**Your year on GitHub, charted like the night sky.**
 
-Type any public GitHub username and get your year in code (contributions, streaks, languages, top repos and your developer archetype), rendered as a 3D scene you can explore and share.
+Type any public GitHub username and get your year in code (contributions, streaks, languages, top repos and your developer archetype), drawn as a celestial atlas: an interactive 3D globe where every day is a star, plus a printable star chart.
 
 [![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build)
 [![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
@@ -14,7 +14,7 @@ Type any public GitHub username and get your year in code (contributions, streak
 [![CI](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml)
 
-🚧 **Work in progress.** Launching December 2026.
+🚧 **Work in progress.** Launching December 2026. Right now the site renders a sample year (`/demo`); live data for any username is next.
 
 </div>
 
@@ -23,7 +23,8 @@ Type any public GitHub username and get your year in code (contributions, streak
 ## ✨ Features
 
 - 🔎 **No sign-up.** Just type a public GitHub username.
-- 🏙️ **Your year in 3D.** Every day of contributions becomes part of an explorable scene.
+- 🌐 **Your year as a celestial globe.** Every day is a star: its size is how much you contributed, its position is the date and weekday. Drag to rotate, hover to read a star.
+- 🗺️ **Printable planisphere.** The same sky, flattened into a 2D star chart you can frame.
 - 📊 **Year in numbers.** Total contributions, longest streak, best day and month, PRs, reviews and issues.
 - 🧬 **Languages and top repos** you worked on this year.
 - 🎭 **Developer archetype.** Are you *The Marathoner*, *The Weekend Warrior* or *The Polyglot*? Computed from your activity with simple rules, no AI.
@@ -71,11 +72,41 @@ npm run dev      # http://localhost:4321
 | `npm run check` | Type-check the project |
 | `npm run build` | Production build |
 
+| Route | What you'll see |
+|---|---|
+| `/` | Landing page with the username search and a sample star chart |
+| `/demo` | A full wrapped (3D globe, observation log, printable chart) built from a sample of public data |
+
 Environment variables are documented in [`.env.example`](.env.example).
+
+### Project structure
+
+```
+src/
+├── components/
+│   ├── CelestialGlobe.astro   # interactive 3D globe (Three.js)
+│   └── Planisphere.astro      # 2D printable star chart (SVG)
+├── lib/
+│   ├── github.ts              # GraphQL query, types, normalization
+│   ├── stats.ts               # pure stats + rule-based archetypes
+│   └── demo.ts                # sample data for the demo
+├── data/fixtures/             # public-data samples used in development
+├── layouts/Base.astro
+├── pages/                     # / and /demo
+└── styles/global.css          # design tokens: paper, ink, vermilion
+```
+
+## 🎨 Design
+
+A **celestial atlas**, not a dashboard: aged paper, night-blue ink and a single vermilion accent for what matters (your streak, calls to action). Type is [Fraunces](https://fonts.google.com/specimen/Fraunces) for display and [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono) for data, both self-hosted. Pages are laid out like scientific plates: catalogue numbers, roman numerals and hatched bars instead of colour fills.
 
 ## 🤝 Contributing
 
-PRs are welcome! Please read [`AGENTS.md`](AGENTS.md) first. It contains the project conventions and **security rules** that apply to humans and AI agents alike. CI must be green before merging.
+PRs are welcome! Please read [`AGENTS.md`](AGENTS.md) first. It contains the project conventions and **security rules** that apply to humans and AI agents alike.
+
+- Work in a branch (`feat/…`, `fix/…`, `chore/…`, `docs/…`) and open a pull request. Nothing is committed straight to `main`.
+- Update this README in the same PR whenever you change features, setup or the roadmap.
+- CI (type-check, build, audit, secret scan, CodeQL) must be green before merging.
 
 Found a security issue? See [`SECURITY.md`](SECURITY.md).
 
