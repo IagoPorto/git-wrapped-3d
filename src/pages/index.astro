@@ -17,7 +17,7 @@ import { demoData, demoStats } from "../lib/demo";
         Your longest streak turns into a constellation. Type a GitHub username and we'll plot the whole year.
       </p>
 
-      <form class="observe" action="/demo" method="get" id="observe">
+      <form class="observe" action="/u" method="get" id="observe">
         <label for="username" class="label">Observer</label>
         <div class="field">
           <span class="prefix num">github.com/</span>
@@ -36,6 +36,7 @@ import { demoData, demoStats } from "../lib/demo";
           />
           <button type="submit">Chart my year <span aria-hidden="true">→</span></button>
         </div>
+        <p class="error-msg" id="form-error" role="alert" hidden>That doesn't look like a GitHub username. Letters, numbers and single hyphens only.</p>
         <p class="hint label">Public profiles only · no login · forgotten within 24 h</p>
       </form>
     </div>
@@ -74,15 +75,19 @@ import { demoData, demoStats } from "../lib/demo";
 </Base>
 
 <script>
-  // Progressive enhancement: send users to /demo until per-user pages exist.
   const form = document.getElementById("observe") as HTMLFormElement | null;
+  const err = document.getElementById("form-error");
+  if (new URLSearchParams(location.search).get("error") === "invalid" && err) err.hidden = false;
   form?.addEventListener("submit", (e) => {
     const input = form.querySelector("input") as HTMLInputElement;
     input.value = input.value.trim().replace(/^@/, "");
+    e.preventDefault();
     if (!input.checkValidity()) {
-      e.preventDefault();
-      input.reportValidity();
+      if (err) err.hidden = false;
+      input.focus();
+      return;
     }
+    location.href = `/u/${encodeURIComponent(input.value)}`;
   });
 </script>
 
@@ -159,6 +164,7 @@ import { demoData, demoStats } from "../lib/demo";
   }
   button:hover { background: var(--ink); }
   .hint { margin-top: 0.8rem; font-size: 0.62rem; }
+  .error-msg { margin: 0.7rem 0 0; color: var(--vermilion); font-size: 0.95rem; }
 
   .specimen { justify-self: center; width: 100%; max-width: 600px; }
 
