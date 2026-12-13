@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Deployment to Cloudflare Workers on `wrapped.iagoporto.com` with the `cf` CLI (`npm run deploy`).
+
 ## [0.1.0] - 2026-12-13
 
 First working version: any public GitHub username gets a live wrapped.

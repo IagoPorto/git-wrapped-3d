@@ -5,6 +5,9 @@ export default {
   worker: {
     name: "git-wrapped-3d",
     compatibilityDate: "2026-12-08",
+    // Served on a custom domain only. The Cache API doesn't work on *.workers.dev.
+    domains: ["wrapped.iagoporto.com"],
+    workersDev: false,
     env: {
       GITHUB_TOKEN: { type: "secret" },
     },
