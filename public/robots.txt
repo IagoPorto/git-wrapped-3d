@@ -1,0 +1,7 @@
+# Git Wrapped 3D: https://wrapped.iagoporto.com
+# Everyone is welcome, including AI agents and browser assistants.
+# Per-user pages (/u/…) send `noindex`: shareable, but kept out of search results.
+User-agent: *
+Allow: /
+
+Sitemap: https://wrapped.iagoporto.com/sitemap.xml

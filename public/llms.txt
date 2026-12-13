@@ -1,0 +1,21 @@
+# Git Wrapped 3D
+
+> Your year on GitHub, charted like the night sky. Type any public GitHub username and get that user's year of contributions as an interactive 3D star globe, a printable planisphere and an "observation log" of stats. Free, no sign-up, public data only, no AI involved in the stats.
+
+## How to use it (for agents and browser assistants)
+
+- Open `https://wrapped.iagoporto.com/u/{username}`, where `{username}` is a GitHub login (letters, numbers and single hyphens, up to 39 characters). Example: https://wrapped.iagoporto.com/u/torvalds
+- The search form on the home page does the same: it's a GET form at `/u?u={username}` that redirects to `/u/{username}`. It works without JavaScript.
+- Every statistic on a user page is plain HTML text (the 3D globe is decoration on top), under the heading "Observation log": total contributions, longest streak, brightest day, busiest month, active days, favourite weekday, languages, top repositories, commits, pull requests, reviews and issues. The page also names the user's archetype (for example "The Marathoner").
+- Status codes: 200 OK, 400 invalid username, 404 user not found or opted out, 429 too many requests (wait a minute), 503 GitHub unreachable.
+- Results are cached for up to 6 hours. Please don't fetch in bulk.
+
+## Pages
+
+- [Home](https://wrapped.iagoporto.com/): what it is, plus the search form
+- [Demo](https://wrapped.iagoporto.com/demo): a full example built from sample public data
+- [Source code](https://github.com/IagoPorto/git-wrapped-3d): MIT licensed
+
+## Privacy
+
+Only public GitHub data is used. Nothing is stored beyond a cache of at most 24 hours. To opt out, open an issue at https://github.com/IagoPorto/git-wrapped-3d/issues.

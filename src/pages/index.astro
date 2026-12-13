@@ -5,6 +5,26 @@ import { demoData, demoStats } from "../lib/demo";
 ---
 
 <Base>
+  <script type="application/ld+json" slot="head" is:inline>
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Git Wrapped 3D",
+      "url": "https://wrapped.iagoporto.com/",
+      "description": "Type any public GitHub username and get that year of contributions as an interactive celestial chart.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires a browser with WebGL for the 3D globe. Stats work without JavaScript.",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "author": { "@type": "Person", "name": "Iago Porto", "url": "https://iagoporto.com" },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://wrapped.iagoporto.com/u/{username}",
+        "query-input": "required name=username"
+      }
+    }
+  </script>
   <section class="hero wrap">
     <div class="copy">
       <p class="label">Plate I · Instructions for the observer</p>
@@ -17,8 +37,8 @@ import { demoData, demoStats } from "../lib/demo";
         Your longest streak turns into a constellation. Type a GitHub username and we'll plot the whole year.
       </p>
 
-      <form class="observe" action="/u" method="get" id="observe">
-        <label for="username" class="label">Observer</label>
+      <form class="observe" action="/u" method="get" id="observe" role="search" aria-label="Chart a GitHub user's year">
+        <label for="username" class="label">Observer <span class="sr-only">(GitHub username)</span></label>
         <div class="field">
           <span class="prefix num">github.com/</span>
           <input
@@ -33,11 +53,12 @@ import { demoData, demoStats } from "../lib/demo";
             maxlength="39"
             pattern="[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}"
             placeholder="your-username"
+            aria-describedby="form-hint"
           />
           <button type="submit">Chart my year <span aria-hidden="true">→</span></button>
         </div>
         <p class="error-msg" id="form-error" role="alert" hidden>That doesn't look like a GitHub username. Letters, numbers and single hyphens only.</p>
-        <p class="hint label">Public profiles only · no login · forgotten within 24 h</p>
+        <p class="hint label" id="form-hint">Public profiles only · no login · forgotten within 24 h</p>
       </form>
     </div>
 

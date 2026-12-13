@@ -8,6 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - Deployment to Cloudflare Workers on `wrapped.iagoporto.com` with the `cf` CLI (`npm run deploy`).
 - Discreet link to the author's portfolio (iagoporto.com) in the footer.
+- Favicons (SVG, ICO, Apple touch, Android and maskable icons) and a web app manifest, replacing Astro's default icon.
+- Social card for every page: Open Graph and Twitter `summary_large_image` tags with a 1200×630 star-chart image.
+- Basic SEO: descriptions, canonical URLs, `robots.txt`, `sitemap.xml`, JSON-LD, and `noindex` on per-user and error pages.
+- `llms.txt` and clearer form labels so AI agents and browser assistants can use the site.
+- A 404 page in the atlas style.
+
+### Changed
+- URLs have no trailing slash: `/demo` instead of `/demo/`.
 
 ### Fixed
 - Missing space before the *Source* link in the footer.

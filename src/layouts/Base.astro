@@ -4,11 +4,21 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  /** Keep the page out of search results (per-user and error pages). Social cards still work. */
+  noindex?: boolean;
 }
 const {
   title = "Git Wrapped 3D: your year in code, charted like the night sky",
-  description = "Type any public GitHub username and get your year in code as an interactive celestial chart.",
+  description = "Type any public GitHub username and get your year in code as an interactive celestial chart. Free, no sign-up, public data only.",
+  noindex = false,
 } = Astro.props;
+
+const site = Astro.site ?? new URL("https://wrapped.iagoporto.com");
+// Prerendered pages report "/demo.html" or "/index.html"; the public URLs are "/demo" and "/".
+const path = Astro.url.pathname.replace(/(index)?\.html$/, "").replace(/(.)\/$/, "$1");
+const canonical = new URL(path, site).href;
+const ogImage = new URL("/og.png", site).href;
+const ogAlt = "A star chart of a year of GitHub contributions, with the title: Your year in code, charted like the night sky.";
 ---
 
 <!doctype html>
@@ -20,9 +30,36 @@ const {
     <meta name="theme-color" content="#efe8d8" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content="Iago Porto" />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Git Wrapped" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+
+    <!-- X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+
+    <slot name="head" />
   </head>
   <body>
     <header class="masthead wrap">

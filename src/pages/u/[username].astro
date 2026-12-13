@@ -45,14 +45,15 @@ const failure = result.ok ? null : { code: result.error.replace("_", " "), ...ER
 
 {result.ok && stats && (
   <Base
+    noindex
     title={`${result.data.name ?? result.data.login}'s ${result.data.year}, charted · Git Wrapped`}
-    description={`${result.data.total} contributions, a ${stats.longestStreak.length}-day streak. Classified as ${stats.archetype.title}.`}
+    description={`${result.data.total} contributions in ${result.data.year}, with a longest streak of ${stats.longestStreak.length} days. Classified as ${stats.archetype.title}.`}
   >
     <WrappedView data={result.data} stats={stats} />
   </Base>
 )}
 {failure && (
-  <Base title="Observation failed · Git Wrapped">
+  <Base title="Observation failed · Git Wrapped" noindex>
     <ErrorPlate code={failure.code} title={failure.title} message={failure.message} />
   </Base>
 )}
