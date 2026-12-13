@@ -12,6 +12,7 @@ Type any public GitHub username and get your year in code (contributions, streak
 [![Cloudflare](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/package-json/v/IagoPorto/git-wrapped-3d?label=version)](CHANGELOG.md)
 [![CodeQL](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml)
 
 🚧 **Work in progress.** Launching December 2026. Live charts work locally with a GitHub token; the public deployment is next.
@@ -139,6 +140,7 @@ PRs are welcome! Please read [`AGENTS.md`](AGENTS.md) first. It contains the pro
 
 - Work in a branch (`feat/…`, `fix/…`, `chore/…`, `docs/…`) and open a pull request. Nothing is committed straight to `main`.
 - Update this README in the same PR whenever you change features, setup or the roadmap.
+- Add your change to the `Unreleased` section of [`CHANGELOG.md`](CHANGELOG.md). Releases bump the version in `package.json` ([SemVer](https://semver.org/)) and are tagged `vX.Y.Z`.
 - CI (type-check, tests, build, audit, secret scan, CodeQL) must be green before merging.
 
 Found a security issue? See [`SECURITY.md`](SECURITY.md).

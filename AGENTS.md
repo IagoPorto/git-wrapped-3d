@@ -73,6 +73,7 @@ Before saying a task is done, run `npm run check`, `npm test` and `npm run build
 - One topic per PR. Keep PRs small enough to review in a few minutes.
 - **Every PR updates `README.md` when it changes what the project does or how to use it**: roadmap checkboxes, features, setup, scripts and environment variables. If nothing user-facing changed, say so in the PR description.
 - PR description: what changed, why, how it was checked, and screenshots for visual changes.
+- Add user-facing changes to `CHANGELOG.md` under `Unreleased`. Releases bump `package.json` (SemVer), move `Unreleased` to the new version and get a `vX.Y.Z` tag after merging.
 - CI must be green before merging. Prefer squash merge, and delete the branch after merging.
 - Agents open PRs but **do not merge them** unless the human explicitly asks.
 
