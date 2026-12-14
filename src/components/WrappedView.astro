@@ -19,6 +19,8 @@ const fmtDate = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5,
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const catalogue = `${data.year}·${data.login.toUpperCase()}`;
 const displayName = data.name ?? data.login;
+const pageUrl = `https://wrapped.iagoporto.com/u/${data.login}`;
+const badgeMarkdown = `[![${data.login}'s year in code](${pageUrl}.svg)](${pageUrl})`;
 const card = JSON.stringify({
   name: displayName,
   login: data.login,
@@ -189,12 +191,35 @@ const others = companions?.companions.slice(1, 4) ?? [];
         <button type="button" data-format="svg" class="secondary">SVG for print</button>
       </div>
       <p class="dl-status label" role="status" aria-live="polite"></p>
+      <div class="badge-snippet">
+        <p class="label">On your GitHub profile</p>
+        <p>Paste this in your profile README for a small live chart. Add <code>?theme=night</code> for a dark one.</p>
+        <img src={`/u/${data.login}.svg`} width="480" height="180" alt="" loading="lazy" decoding="async" />
+        <div class="snippet-row">
+          <code class="snippet">{badgeMarkdown}</code>
+          <button type="button" class="copy" data-copy={badgeMarkdown} hidden>Copy</button>
+        </div>
+      </div>
     </div>
   </section>
 
 
 <script>
   import { buildCardSvg, saveBlob, svgToPng, type CardInfo } from "../lib/chartCard";
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button.copy[data-copy]")) {
+    if (!navigator.clipboard) continue;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Select it";
+      }
+      setTimeout(() => (button.textContent = "Copy"), 1800);
+    });
+  }
 
   for (const section of document.querySelectorAll<HTMLElement>("section.print[data-card]")) {
     const info = JSON.parse(section.dataset.card!) as CardInfo;
@@ -431,6 +456,18 @@ const others = companions?.companions.slice(1, 4) ?? [];
   .downloads button:hover { filter: brightness(0.92); }
   .downloads button:disabled { opacity: 0.6; cursor: progress; }
   .dl-status { min-height: 1.2em; margin-top: 0.8rem; }
+  .badge-snippet { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .badge-snippet img { display: block; width: 100%; max-width: 480px; height: auto; margin: 1rem 0; }
+  .snippet-row { display: flex; gap: 0.5rem; align-items: stretch; }
+  .snippet {
+    flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap;
+    padding: 0.6rem 0.75rem; border: 1px solid var(--rule);
+    font: 0.72rem var(--mono); color: var(--ink-2);
+  }
+  .copy {
+    padding: 0 1rem; border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    font: 500 0.72rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  }
 
   @media (max-width: 900px) {
     .title-row, .print { grid-template-columns: minmax(0, 1fr); }
