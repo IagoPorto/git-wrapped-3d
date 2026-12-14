@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
-- Binary companion: the AI agent or person who co-authored most of your commits, from `Co-authored-by` lines in your public commits. Shown in the observation log and as a second star orbiting the globe.
+- Binary companion: the AI agent or person who co-authored most of your commits, from `Co-authored-by` lines in your public commits. Shown in the observation log and as a second star orbiting the globe. It twinkles, trails a comet tail and flares on hover (with a ripple and a gravity thread to your globe) without ever stopping.
 - Year selector: `/u/<username>/<year>` charts any year from when the account was created to now, with links to every year on each user page.
 - Deployment to Cloudflare Workers on `wrapped.iagoporto.com` with the `cf` CLI (`npm run deploy`).
 - Discreet link to the author's portfolio (iagoporto.com) in the footer.

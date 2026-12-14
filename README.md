@@ -26,7 +26,7 @@ Type any public GitHub username and get your year in code (contributions, streak
 - 🔎 **No sign-up.** Just type a public GitHub username.
 - 🌐 **Your year as a celestial globe.** Every day is a star: its size is how much you contributed, its position is the date and weekday. Drag to rotate, hover to read a star.
 - 🗺️ **Printable planisphere.** The same sky, flattened into a 2D star chart you can frame.
-- 🌟🌟 **Binary companion.** Who co-writes your commits most: an AI agent (Claude, Copilot, Cursor, Codex, Devin…) or a person. It orbits your globe as a second star.
+- 🌟🌟 **Binary companion.** Who co-writes your commits most: an AI agent (Claude, Copilot, Cursor, Codex, Devin…) or a person. It orbits your globe as a second star, comet tail included.
 - 🗓️ **Any year.** Jump between every year since the account was created, each with its own shareable link.
 - 📊 **Year in numbers.** Total contributions, longest streak, best day and month, PRs, reviews and issues.
 - 🧬 **Languages and top repos** you worked on this year.
