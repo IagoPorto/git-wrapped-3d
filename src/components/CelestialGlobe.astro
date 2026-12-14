@@ -187,6 +187,10 @@ const payload = JSON.stringify({
     let lingerUntil = 0; // keep the readout a moment after the star drifts away
     let orbitAngle = 0.6;
     let lastT = 0;
+    // Orbit speed in rad/ms: a full turn every ~35 s, easing down to a crawl while hovered.
+    const ORBIT_SPEED = 0.00018;
+    const HOVER_SPEED = ORBIT_SPEED * 0.12;
+    let speed = ORBIT_SPEED;
     const onOrbit = (a: number, out: THREE.Vector3) => out.set(Math.cos(a) * ORBIT_R, 0, Math.sin(a) * ORBIT_R);
     const starWorld = new THREE.Vector3();
 
@@ -238,11 +242,15 @@ const payload = JSON.stringify({
       if (!companionStar || !halo || !ripple || !tether) return;
       const dt = lastT ? Math.min(t - lastT, 100) : 0;
       lastT = t;
-      if (!reduced) orbitAngle += dt * 0.00006; // ~1 turn every 105 s, never pauses
+      // Brake smoothly on hover, speed back up on release. Never fully stops.
+      speed += ((companionHovered ? HOVER_SPEED : ORBIT_SPEED) - speed) * Math.min(1, dt * 0.003);
+      if (!reduced) orbitAngle += dt * speed;
 
       onOrbit(orbitAngle, companionStar.position);
+      // The tail stretches with speed and bunches up as the star slows down.
+      const gap = 0.012 + (speed / ORBIT_SPEED) * 0.03;
       trail.forEach((dot, i) => {
-        onOrbit(orbitAngle - (i + 1) * 0.03, dot.position);
+        onOrbit(orbitAngle - (i + 1) * gap, dot.position);
         dot.visible = !reduced;
       });
 
@@ -310,7 +318,7 @@ const payload = JSON.stringify({
       const wasHovered = companionHovered;
       companionHovered = !!(companionHit && raycaster.intersectObject(companionHit, false).length);
       if (companionHovered && !wasHovered && !reduced) rippleT = 0;
-      if (companionHovered) lingerUntil = performance.now() + 1400;
+      if (companionHovered) lingerUntil = performance.now() + 900;
       const lingering = performance.now() < lingerUntil && !(hit && hit.index !== undefined);
       if ((companionHovered || lingering) && companion) {
         readout.textContent = `Binary companion · ${companion.name} · ${companion.commits} co-authored commit${companion.commits === 1 ? "" : "s"}`;
