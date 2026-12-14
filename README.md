@@ -33,6 +33,10 @@ Type any public GitHub username and get your year in code (contributions, streak
 - 🎭 **Developer archetype.** Are you *The Marathoner*, *The Weekend Warrior* or *The Polyglot*? Computed from your activity with simple rules, no AI.
 - 🖼️ **Link previews** on X, LinkedIn, Bluesky and chat apps (Open Graph + Twitter card). Per-user cards are coming.
 - 🤖 **Agent-friendly.** Stable URLs (`/u/<username>`), stats as plain HTML text, a no-JS search form and an [`llms.txt`](public/llms.txt) that explains how to use the site.
+- 🏷️ **Profile README card.** `/u/<username>.svg` is a small live chart for your GitHub profile README (`?theme=night` for dark, `?year=YYYY` for another year):
+  ```md
+  [![My year in code](https://wrapped.iagoporto.com/u/<username>.svg)](https://wrapped.iagoporto.com/u/<username>)
+  ```
 - 🖼️ **Free downloadable chart.** Your planisphere as a 4:5 card with your name, numbers and archetype: PNG to share, SVG to print at any size. Made in your browser, no sign-up, no cost. Share buttons (X, Bluesky, LinkedIn, or your phone's share sheet) come with a ready-made post.
 
 ## 🧱 How it works
