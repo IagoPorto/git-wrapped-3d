@@ -8,9 +8,9 @@ Report them privately via [GitHub Security Advisories](https://github.com/IagoPo
 
 ## Scope
 
-In scope: the web app, its API (Cloudflare Workers) and the payment / premium unlock flow.
+In scope: the web app and its server code (Cloudflare Workers).
 
-Out of scope: GitHub's own API and Lemon Squeezy's platform (report those to them directly).
+Out of scope: GitHub's own API and Cloudflare's platform (report those to them directly).
 
 ## Data
 

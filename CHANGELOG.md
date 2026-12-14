@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- Free chart download: the planisphere as a 4:5 card with your name, numbers, archetype and link, as PNG (to share) or SVG with embedded fonts (to print at any size). Generated in the browser.
 - Binary companion: the AI agent or person who co-authored most of your commits, from `Co-authored-by` lines in your public commits. Shown in the observation log and as a second star orbiting the globe. It orbits once every ~35 s, twinkles and trails a comet tail that stretches with its speed. On hover it brakes smoothly to a crawl (without stopping), flares, sends out a ripple and shows a gravity thread to your globe, then speeds back up when you move away.
 - Year selector: `/u/<username>/<year>` charts any year from when the account was created to now, with links to every year on each user page.
 - Deployment to Cloudflare Workers on `wrapped.iagoporto.com` with the `cf` CLI (`npm run deploy`).
@@ -15,6 +16,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Basic SEO: descriptions, canonical URLs, `robots.txt`, `sitemap.xml`, JSON-LD, and `noindex` on per-user and error pages.
 - `llms.txt` and clearer form labels so AI agents and browser assistants can use the site.
 - A 404 page in the atlas style.
+
+### Removed
+- "Prints open soon" and all plans for paid posters: the project is free. Lemon Squeezy is gone from the docs, config and security rules.
 
 ### Changed
 - Past years are cached for 24 h instead of 6 h, since they barely change.

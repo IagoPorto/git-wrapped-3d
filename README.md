@@ -33,7 +33,7 @@ Type any public GitHub username and get your year in code (contributions, streak
 - 🎭 **Developer archetype.** Are you *The Marathoner*, *The Weekend Warrior* or *The Polyglot*? Computed from your activity with simple rules, no AI.
 - 🖼️ **Link previews** on X, LinkedIn, Bluesky and chat apps (Open Graph + Twitter card). Per-user cards are coming.
 - 🤖 **Agent-friendly.** Stable URLs (`/u/<username>`), stats as plain HTML text, a no-JS search form and an [`llms.txt`](public/llms.txt) that explains how to use the site.
-- 🎨 **Premium posters.** High-resolution posters and extra themes.
+- 🖼️ **Free downloadable chart.** Your planisphere as a 4:5 card with your name, numbers and archetype: PNG to share, SVG to print at any size. Made in your browser, no sign-up, no cost.
 
 ## 🧱 How it works
 
@@ -65,7 +65,6 @@ Type any public GitHub username and get your year in code (contributions, streak
 | Cache | Cloudflare Cache API |
 | Tests | [Vitest](https://vitest.dev) |
 | Data | GitHub GraphQL API |
-| Payments | Lemon Squeezy |
 
 ## 🚀 Getting started
 
@@ -189,7 +188,7 @@ Found a security issue? See [`SECURITY.md`](SECURITY.md).
 - [ ] Story-style walkthrough of the year
 - [x] SEO basics, favicons, social card and `llms.txt`
 - [ ] Per-user shareable card (Open Graph image with the user's own sky)
-- [ ] Premium high-res posters and themes
+- [x] Free downloadable chart card (PNG + SVG)
 - [ ] Launch 🚀
 
 ## ⚖️ Disclaimer
