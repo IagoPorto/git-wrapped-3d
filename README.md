@@ -37,7 +37,7 @@ Type any public GitHub username and get your year in code (contributions, streak
   ```md
   [![My year in code](https://wrapped.iagoporto.com/u/<username>.svg)](https://wrapped.iagoporto.com/u/<username>)
   ```
-- 🖼️ **Free downloadable chart.** Your planisphere as a 4:5 card with your name, numbers and archetype: PNG to share, SVG to print at any size. Made in your browser, no sign-up, no cost.
+- 🖼️ **Free downloadable chart.** Your planisphere as a 4:5 card with your name, numbers and archetype: PNG to share, SVG to print at any size. Made in your browser, no sign-up, no cost. Share buttons (X, Bluesky, LinkedIn, or your phone's share sheet) come with a ready-made post.
 
 ## 🧱 How it works
 
