@@ -169,49 +169,110 @@ const payload = JSON.stringify({
     }
 
     // Binary companion: a second star on a tilted orbit around the globe.
+    // It never stops: it twinkles, drags a little comet tail, and when hovered it
+    // flares, sends out a ripple and shows a faint gravity thread to your globe.
     const ORBIT_R = 1.38;
+    const TRAIL = 22;
     const orbit = new THREE.Group();
     orbit.rotation.set(22 * DEG, 0, -14 * DEG);
     let companionStar: THREE.Mesh | null = null;
     let companionHit: THREE.Mesh | null = null;
+    let halo: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial> | null = null;
+    let ripple: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial> | null = null;
+    let tether: THREE.Line<THREE.BufferGeometry, THREE.LineDashedMaterial> | null = null;
+    const trail: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>[] = [];
     let companionHovered = false;
+    let glow = 0; // eased hover intensity, 0..1
+    let rippleT = -1; // ripple progress 0..1, -1 when idle
+    let lingerUntil = 0; // keep the readout a moment after the star drifts away
     let orbitAngle = 0.6;
     let lastT = 0;
+    const onOrbit = (a: number, out: THREE.Vector3) => out.set(Math.cos(a) * ORBIT_R, 0, Math.sin(a) * ORBIT_R);
+    const starWorld = new THREE.Vector3();
+
     if (companion) {
       const path = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(
-          Array.from({ length: 181 }, (_, i) => {
-            const t = (i / 180) * Math.PI * 2;
-            return new THREE.Vector3(Math.cos(t) * ORBIT_R, 0, Math.sin(t) * ORBIT_R);
-          }),
+          Array.from({ length: 181 }, (_, i) => onOrbit((i / 180) * Math.PI * 2, new THREE.Vector3())),
         ),
-        new THREE.LineDashedMaterial({ color: INK, transparent: true, opacity: 0.35, dashSize: 0.03, gapSize: 0.03 }),
+        new THREE.LineDashedMaterial({ color: INK, transparent: true, opacity: 0.3, dashSize: 0.03, gapSize: 0.03 }),
       );
       path.computeLineDistances();
       orbit.add(path);
-      companionStar = new THREE.Mesh(
-        new THREE.SphereGeometry(0.042, 24, 16),
-        new THREE.MeshBasicMaterial({ color: VERMILION }),
-      );
-      const halo = new THREE.Mesh(
+
+      companionStar = new THREE.Mesh(new THREE.SphereGeometry(0.042, 24, 16), new THREE.MeshBasicMaterial({ color: VERMILION }));
+      halo = new THREE.Mesh(
         new THREE.RingGeometry(0.066, 0.074, 40),
         new THREE.MeshBasicMaterial({ color: VERMILION, transparent: true, opacity: 0.6, side: THREE.DoubleSide }),
       );
-      companionStar.add(halo);
+      ripple = new THREE.Mesh(
+        new THREE.RingGeometry(0.07, 0.074, 48),
+        new THREE.MeshBasicMaterial({ color: VERMILION, transparent: true, opacity: 0, side: THREE.DoubleSide }),
+      );
+      companionStar.add(halo, ripple);
       // Invisible, larger target so a small moving star is easy to hover.
       const hitArea = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshBasicMaterial({ visible: false }));
       companionStar.add(hitArea);
       companionHit = hitArea;
       orbit.add(companionStar);
-      scene.add(orbit);
+
+      // Comet tail: dots that shrink and fade behind the star.
+      const dotGeo = new THREE.SphereGeometry(0.026, 10, 8);
+      for (let i = 1; i <= TRAIL; i++) {
+        const k = i / TRAIL;
+        const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: VERMILION, transparent: true, opacity: 0.55 * (1 - k) ** 1.6 }));
+        dot.scale.setScalar(1 - 0.85 * k);
+        orbit.add(dot);
+        trail.push(dot);
+      }
+
+      // Gravity thread from the companion down to the globe's surface.
+      tether = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+        new THREE.LineDashedMaterial({ color: VERMILION, transparent: true, opacity: 0, dashSize: 0.025, gapSize: 0.02 }),
+      );
+      scene.add(orbit, tether);
     }
+
     const placeCompanion = (t: number) => {
-      if (!companionStar) return;
-      // Slow orbit (~1 turn per 2 min) that pauses while hovered. Still for reduced motion.
-      if (!reduced && !companionHovered && lastT) orbitAngle += (t - lastT) * 0.00005;
+      if (!companionStar || !halo || !ripple || !tether) return;
+      const dt = lastT ? Math.min(t - lastT, 100) : 0;
       lastT = t;
-      companionStar.position.set(Math.cos(orbitAngle) * ORBIT_R, 0, Math.sin(orbitAngle) * ORBIT_R);
-      companionStar.children[0].lookAt(camera.position); // keep the halo facing us
+      if (!reduced) orbitAngle += dt * 0.00006; // ~1 turn every 105 s, never pauses
+
+      onOrbit(orbitAngle, companionStar.position);
+      trail.forEach((dot, i) => {
+        onOrbit(orbitAngle - (i + 1) * 0.03, dot.position);
+        dot.visible = !reduced;
+      });
+
+      // Twinkle, plus a flare that eases in while hovered.
+      glow += ((companionHovered ? 1 : 0) - glow) * Math.min(1, dt * 0.008);
+      const breathe = reduced ? 0.5 : Math.sin(t * 0.0025) * 0.5 + 0.5;
+      halo.lookAt(camera.position);
+      halo.scale.setScalar(1 + 0.2 * breathe + 0.8 * glow);
+      halo.material.opacity = Math.min(1, 0.4 + 0.3 * breathe + 0.4 * glow);
+      companionStar.scale.setScalar(1 + 0.25 * glow);
+
+      // One expanding ring each time the star is hovered.
+      ripple.lookAt(camera.position);
+      if (rippleT >= 0) {
+        rippleT += dt / 900;
+        if (rippleT >= 1) rippleT = -1;
+      }
+      ripple.scale.setScalar(rippleT < 0 ? 1 : 1 + rippleT * 4);
+      ripple.material.opacity = rippleT < 0 ? 0 : 0.7 * (1 - rippleT) ** 2;
+
+      // Gravity thread: companion → nearest point on the globe.
+      companionStar.getWorldPosition(starWorld);
+      const pos = tether.geometry.attributes.position as THREE.BufferAttribute;
+      pos.setXYZ(0, starWorld.x, starWorld.y, starWorld.z);
+      const s = 1.01 / starWorld.length();
+      pos.setXYZ(1, starWorld.x * s, starWorld.y * s, starWorld.z * s);
+      pos.needsUpdate = true;
+      tether.computeLineDistances();
+      tether.material.opacity = 0.75 * glow;
+      tether.visible = glow > 0.01;
     };
 
     // Controls.
@@ -246,8 +307,12 @@ const payload = JSON.stringify({
         const p = h.point.clone().normalize();
         return p.dot(camDir) < 0; // front side only
       });
+      const wasHovered = companionHovered;
       companionHovered = !!(companionHit && raycaster.intersectObject(companionHit, false).length);
-      if (companionHovered && companion) {
+      if (companionHovered && !wasHovered && !reduced) rippleT = 0;
+      if (companionHovered) lingerUntil = performance.now() + 1400;
+      const lingering = performance.now() < lingerUntil && !(hit && hit.index !== undefined);
+      if ((companionHovered || lingering) && companion) {
         readout.textContent = `Binary companion · ${companion.name} · ${companion.commits} co-authored commit${companion.commits === 1 ? "" : "s"}`;
         readout.hidden = false;
         return;
