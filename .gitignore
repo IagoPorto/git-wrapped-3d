@@ -28,3 +28,6 @@ npm-debug.log*
 
 # Cloudflare build output
 .cloudflare/
+
+# Private launch notes (kept out of the public repo)
+docs/launch.md
