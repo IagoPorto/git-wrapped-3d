@@ -1,5 +1,5 @@
 ---
-// The full wrapped for one user: header, 3D globe, observation log, printable plate.
+// The full wrapped for one user: header, 3D globe, observation log, downloadable plate.
 import CelestialGlobe from "./CelestialGlobe.astro";
 import Planisphere from "./Planisphere.astro";
 import type { YearData } from "../lib/github";
@@ -19,6 +19,15 @@ const fmtDate = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5,
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const catalogue = `${data.year}·${data.login.toUpperCase()}`;
 const displayName = data.name ?? data.login;
+const card = JSON.stringify({
+  name: displayName,
+  login: data.login,
+  year: data.year,
+  total: data.total,
+  streak: stats.longestStreak.length,
+  archetype: stats.archetype.title,
+  url: `wrapped.iagoporto.com/u/${data.login}/${data.year}`,
+});
 const companions = data.companions;
 const companion = companions?.companions[0] ?? null;
 const others = companions?.companions.slice(1, 4) ?? [];
@@ -164,7 +173,7 @@ const others = companions?.companions.slice(1, 4) ?? [];
     )}
   </section>
 
-  <section class="print wrap" aria-labelledby="print-title">
+  <section class="print wrap" aria-labelledby="print-title" data-card={card}>
     <div class="print-plate">
       <Planisphere data={data} stats={stats} size={520} />
     </div>
@@ -172,13 +181,49 @@ const others = companions?.companions.slice(1, 4) ?? [];
       <p class="label">Plate III · For the wall</p>
       <h2 id="print-title">Take your sky home.</h2>
       <p>
-        A high-resolution planisphere of your year, ready to print and frame.
-        Paper-toned, archival ink, your name set in the cartouche.
+        Your year as a star chart, with your name, your numbers and your archetype.
+        Free to download: print it, frame it, or share it.
       </p>
-      <button type="button" disabled>Prints open soon</button>
+      <div class="downloads" hidden>
+        <button type="button" data-format="png">Download PNG</button>
+        <button type="button" data-format="svg" class="secondary">SVG for print</button>
+      </div>
+      <p class="dl-status label" role="status" aria-live="polite"></p>
     </div>
   </section>
 
+
+<script>
+  import { buildCardSvg, saveBlob, svgToPng, type CardInfo } from "../lib/chartCard";
+
+  for (const section of document.querySelectorAll<HTMLElement>("section.print[data-card]")) {
+    const info = JSON.parse(section.dataset.card!) as CardInfo;
+    const chart = section.querySelector<SVGSVGElement>(".print-plate svg");
+    const box = section.querySelector<HTMLElement>(".downloads");
+    const status = section.querySelector<HTMLElement>(".dl-status");
+    if (!chart || !box || !status) continue;
+    box.hidden = false; // the buttons need JavaScript, so they only appear with it
+
+    const base = `git-wrapped-${info.login}-${info.year}`;
+    for (const button of box.querySelectorAll<HTMLButtonElement>("button")) {
+      button.addEventListener("click", async () => {
+        const format = button.dataset.format;
+        box.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        status.textContent = "Charting your sky…";
+        try {
+          const svg = await buildCardSvg(chart, info);
+          if (format === "svg") saveBlob(new Blob([svg], { type: "image/svg+xml" }), `${base}.svg`);
+          else saveBlob(await svgToPng(svg), `${base}.png`);
+          status.textContent = "Done. Enjoy your sky.";
+        } catch {
+          status.textContent = format === "png" ? "Your browser couldn't make the PNG. Try the SVG." : "Something went wrong. Please try again.";
+        } finally {
+          box.querySelectorAll("button").forEach((b) => (b.disabled = false));
+        }
+      });
+    }
+  }
+</script>
 
 <style>
   .plate-head { padding-top: 2.5rem; }
@@ -370,17 +415,22 @@ const others = companions?.companions.slice(1, 4) ?? [];
     font-style: italic;
   }
   .print-copy p:not(.label) { max-width: 28rem; line-height: 1.55; color: var(--ink-2); font-variation-settings: "opsz" 14; }
-  .print-copy button {
-    margin-top: 1rem;
+  .downloads { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+  .downloads[hidden] { display: none; }
+  .downloads button {
     padding: 0.9rem 1.3rem;
-    border: 1px solid var(--ink);
-    background: transparent;
+    border: 1px solid var(--vermilion);
+    background: var(--vermilion);
     font: 500 0.8rem var(--mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--ink-soft);
-    cursor: not-allowed;
+    color: var(--paper);
+    cursor: pointer;
   }
+  .downloads button.secondary { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .downloads button:hover { filter: brightness(0.92); }
+  .downloads button:disabled { opacity: 0.6; cursor: progress; }
+  .dl-status { min-height: 1.2em; margin-top: 0.8rem; }
 
   @media (max-width: 900px) {
     .title-row, .print { grid-template-columns: minmax(0, 1fr); }
