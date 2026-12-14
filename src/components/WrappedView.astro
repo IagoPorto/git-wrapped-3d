@@ -19,6 +19,13 @@ const fmtDate = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5,
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const catalogue = `${data.year}·${data.login.toUpperCase()}`;
 const displayName = data.name ?? data.login;
+const shareUrl = `https://wrapped.iagoporto.com/u/${data.login}/${data.year}`;
+const shareText = `My ${data.year} in code, charted as a star map: ${data.total.toLocaleString("en")} contributions, ${stats.archetype.title}. What does yours look like?`;
+const shareLinks = [
+  { name: "X", href: `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}` },
+  { name: "Bluesky", href: `https://bsky.app/intent/compose?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}` },
+  { name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}` },
+];
 const card = JSON.stringify({
   name: displayName,
   login: data.login,
@@ -173,7 +180,7 @@ const others = companions?.companions.slice(1, 4) ?? [];
     )}
   </section>
 
-  <section class="print wrap" aria-labelledby="print-title" data-card={card}>
+  <section class="print wrap" aria-labelledby="print-title" data-card={card} data-share-text={shareText} data-share-url={shareUrl}>
     <div class="print-plate">
       <Planisphere data={data} stats={stats} size={520} />
     </div>
@@ -189,6 +196,15 @@ const others = companions?.companions.slice(1, 4) ?? [];
         <button type="button" data-format="svg" class="secondary">SVG for print</button>
       </div>
       <p class="dl-status label" role="status" aria-live="polite"></p>
+      <div class="share">
+        <p class="label">Share your sky</p>
+        <div class="share-row">
+          <button type="button" class="share-native" hidden>Share…</button>
+          {shareLinks.map((l) => (
+            <a href={l.href} target="_blank" rel="noopener noreferrer">{l.name}</a>
+          ))}
+        </div>
+      </div>
     </div>
   </section>
 
@@ -205,6 +221,27 @@ const others = companions?.companions.slice(1, 4) ?? [];
     box.hidden = false; // the buttons need JavaScript, so they only appear with it
 
     const base = `git-wrapped-${info.login}-${info.year}`;
+
+    // Native share sheet (mostly phones): send the PNG card itself, falling back to the link.
+    const shareButton = section.querySelector<HTMLButtonElement>(".share-native");
+    if (shareButton && typeof navigator.share === "function") {
+      shareButton.hidden = false;
+      shareButton.addEventListener("click", async () => {
+        const text = section.dataset.shareText ?? "";
+        const url = section.dataset.shareUrl ?? location.href;
+        shareButton.disabled = true;
+        try {
+          const png = await svgToPng(await buildCardSvg(chart, info));
+          const file = new File([png], `${base}.png`, { type: "image/png" });
+          if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: `${text} ${url}` });
+          else await navigator.share({ text, url });
+        } catch {
+          // The user closed the share sheet, or sharing isn't allowed: nothing to report.
+        } finally {
+          shareButton.disabled = false;
+        }
+      });
+    }
     for (const button of box.querySelectorAll<HTMLButtonElement>("button")) {
       button.addEventListener("click", async () => {
         const format = button.dataset.format;
@@ -431,6 +468,14 @@ const others = companions?.companions.slice(1, 4) ?? [];
   .downloads button:hover { filter: brightness(0.92); }
   .downloads button:disabled { opacity: 0.6; cursor: progress; }
   .dl-status { min-height: 1.2em; margin-top: 0.8rem; }
+  .share { margin-top: 1.5rem; }
+  .share-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+  .share-row a, .share-row button {
+    padding: 0.55rem 0.9rem; border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    font: 500 0.72rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  }
+  .share-row a:hover, .share-row button:hover { background: var(--ink); color: var(--paper); }
+  .share-row button[hidden] { display: none; }
 
   @media (max-width: 900px) {
     .title-row, .print { grid-template-columns: minmax(0, 1fr); }
