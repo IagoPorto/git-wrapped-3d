@@ -26,6 +26,7 @@ Type any public GitHub username and get your year in code (contributions, streak
 - 🔎 **No sign-up.** Just type a public GitHub username.
 - 🌐 **Your year as a celestial globe.** Every day is a star: its size is how much you contributed, its position is the date and weekday. Drag to rotate, hover to read a star.
 - 🗺️ **Printable planisphere.** The same sky, flattened into a 2D star chart you can frame.
+- 🌟🌟 **Binary companion.** Who co-writes your commits most: an AI agent (Claude, Copilot, Cursor, Codex, Devin…) or a person. It orbits your globe as a second star.
 - 🗓️ **Any year.** Jump between every year since the account was created, each with its own shareable link.
 - 📊 **Year in numbers.** Total contributions, longest streak, best day and month, PRs, reviews and issues.
 - 🧬 **Languages and top repos** you worked on this year.
@@ -44,12 +45,14 @@ Type any public GitHub username and get your year in code (contributions, streak
                       ▼
               GitHub GraphQL API (public data only, 8 s timeout)
                       │
+                      ├─ 2nd query: your commit messages → co-authors
                       ├─ normalize + cache (6 h this year, 24 h past years)
                       └─ compute stats + archetype ──▶ render the 3D globe
 ```
 
 - Only **public** profile data is used. No login, no private repos.
 - Results are cached at the edge (Cloudflare Cache API) to stay well within GitHub's API rate limits: 6 h for the current year and 24 h for finished years, which barely change. Unknown users are cached as misses for 1 h.
+- The **binary companion** comes from `Co-authored-by` lines (and footers like *Generated with Claude Code*) in the user's own commits on the default branch of their 10 most active public repos, up to 100 commits each. Only names are shown, never emails. Agents that don't sign their commits, like inline autocomplete, can't be detected. If this second query fails, the page still renders without it.
 - Every error has its own page and status: invalid username (400), not found or opted out (404), too many requests (429), GitHub unreachable (503).
 - Security headers (strict CSP with `script-src 'self'`, `nosniff`, `frame-ancestors 'none'`…) are set on every page.
 
@@ -128,6 +131,7 @@ src/
 │   ├── github.ts              # GraphQL query, types, normalization
 │   ├── fetchYear.ts           # validation, cache, GitHub call, error mapping
 │   ├── stats.ts               # pure stats + rule-based archetypes
+│   ├── companions.ts          # co-author detection (AI agents and people)
 │   ├── edgeCache.ts           # Cloudflare Cache API adapter
 │   ├── rateLimit.ts           # per-IP burst limiter
 │   ├── securityHeaders.ts     # CSP and friends (mirrored in public/_headers)

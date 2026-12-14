@@ -6,6 +6,7 @@ export const USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/
 export const YEAR_QUERY = /* GraphQL */ `
   query ($login: String!, $from: DateTime!, $to: DateTime!) {
     user(login: $login) {
+      id
       login
       name
       avatarUrl
@@ -22,7 +23,7 @@ export const YEAR_QUERY = /* GraphQL */ `
           weeks { contributionDays { date contributionCount weekday } }
         }
         commitContributionsByRepository(maxRepositories: 10) {
-          repository { nameWithOwner isPrivate stargazerCount primaryLanguage { name color } }
+          repository { id nameWithOwner isPrivate stargazerCount primaryLanguage { name color } }
           contributions { totalCount }
         }
       }
@@ -30,9 +31,39 @@ export const YEAR_QUERY = /* GraphQL */ `
   }
 `;
 
+// Second query: the user's own commit messages on the default branch of their top public repos,
+// used to find co-authors (see companions.ts). IDs come from YEAR_QUERY; nothing is concatenated.
+export const COMMITS_QUERY = /* GraphQL */ `
+  query ($ids: [ID!]!, $author: ID!, $since: GitTimestamp!, $until: GitTimestamp!) {
+    nodes(ids: $ids) {
+      ... on Repository {
+        defaultBranchRef {
+          target {
+            ... on Commit {
+              history(first: 100, author: { id: $author }, since: $since, until: $until) {
+                nodes { message }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export interface RawCommitsResponse {
+  data?: {
+    nodes: ({
+      defaultBranchRef: { target: { history?: { nodes: { message: string }[] } } | null } | null;
+    } | null)[];
+  };
+  errors?: { type?: string }[];
+}
+
 interface RawDay { date: string; contributionCount: number; weekday: number }
 interface RawRepo {
   repository: {
+    id?: string;
     nameWithOwner: string;
     isPrivate: boolean;
     stargazerCount: number;
@@ -43,6 +74,7 @@ interface RawRepo {
 export interface RawYearResponse {
   data: {
     user: {
+      id?: string;
       login: string;
       name: string | null;
       avatarUrl: string;
@@ -64,6 +96,8 @@ export interface RawYearResponse {
 export interface Day { date: string; count: number; weekday: number; week: number }
 export interface Repo { name: string; stars: number; language: string | null; contributions: number }
 
+import type { CompanionStats } from "./companions";
+
 export interface YearData {
   login: string;
   name: string | null;
@@ -80,6 +114,8 @@ export interface YearData {
   repoCount: number;
   days: Day[];
   repos: Repo[];
+  /** Who co-wrote the user's commits. null when it couldn't be checked. */
+  companions: CompanionStats | null;
 }
 
 const safeHttps = (url: string) => (url.startsWith("https://") ? url : "");
@@ -119,5 +155,6 @@ export function normalize(raw: RawYearResponse, year: number): YearData | null {
     repoCount: c.totalRepositoriesWithContributedCommits,
     days,
     repos,
+    companions: null,
   };
 }

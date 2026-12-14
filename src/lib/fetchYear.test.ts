@@ -141,3 +141,58 @@ describe("fetchYear with years", () => {
     expect(r.ok && r.data.joinedYear).toBeGreaterThanOrEqual(2008);
   });
 });
+
+describe("fetchYear companions", () => {
+  const now = () => new Date("2026-12-13T00:00:00Z");
+  // The fixture predates ids; give the user and repos ids, and mark one repo private.
+  const withIds = () => {
+    const r = structuredClone(raw) as typeof raw & { data: { user: { id?: string } } };
+    r.data.user.id = "U_1";
+    r.data.user.contributionsCollection.commitContributionsByRepository.forEach((c, i) => {
+      (c.repository as { id?: string }).id = `R_${i}`;
+    });
+    (r.data.user.contributionsCollection.commitContributionsByRepository[0].repository as { isPrivate: boolean }).isPrivate = true;
+    return r;
+  };
+  const commits = (...messages: string[]) =>
+    ok({ data: { nodes: [{ defaultBranchRef: { target: { history: { nodes: messages.map((message) => ({ message })) } } } }, null] } });
+
+  it("asks for the user's own commits in public repos only, with ids as variables", async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(ok(withIds())).mockResolvedValueOnce(commits("x"));
+    await fetchYear("iagoporto", 2026, { token: "t", cache: memoryCache(), fetch, now });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const { query, variables } = JSON.parse((fetch.mock.calls[1][1] as RequestInit).body as string);
+    expect(query).not.toContain("U_1");
+    expect(variables.author).toBe("U_1");
+    expect(variables.ids).not.toContain("R_0"); // the private one
+    expect(variables.ids.length).toBeGreaterThan(0);
+    expect(variables.since).toBe("2026-01-01T00:00:00Z");
+  });
+
+  it("finds the binary companion", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(ok(withIds()))
+      .mockResolvedValueOnce(commits("a\n\nCo-Authored-By: Claude <noreply@anthropic.com>", "b\n\nCo-Authored-By: Claude <noreply@anthropic.com>", "c"));
+    const r = await fetchYear("iagoporto", 2026, { token: "t", cache: memoryCache(), fetch, now });
+    expect(r.ok && r.data.companions).toEqual({ scanned: 3, agentCommits: 2, companions: [{ name: "Claude", kind: "agent", commits: 2 }] });
+  });
+
+  it("still renders the year when the commits query fails", async () => {
+    for (const second of [new Response("", { status: 502 }), new Response("nope"), ok({ errors: [{ type: "X" }] })]) {
+      const fetch = vi.fn().mockResolvedValueOnce(ok(withIds())).mockResolvedValueOnce(second);
+      const r = await fetchYear("iagoporto", 2026, { token: "t", cache: memoryCache(), fetch, now });
+      expect(r.ok && r.data.total).toBe(434);
+      expect(r.ok && r.data.companions).toBeNull();
+    }
+    const boom = vi.fn().mockResolvedValueOnce(ok(withIds())).mockRejectedValueOnce(new Error("timeout"));
+    const r = await fetchYear("iagoporto", 2026, { token: "t", cache: memoryCache(), fetch: boom, now });
+    expect(r.ok && r.data.companions).toBeNull();
+  });
+
+  it("skips the second call when ids are missing", async () => {
+    const fetch = vi.fn(async () => ok(raw));
+    await fetchYear("iagoporto", 2026, { token: "t", cache: memoryCache(), fetch, now });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});

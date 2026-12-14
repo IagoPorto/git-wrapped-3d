@@ -19,6 +19,9 @@ const fmtDate = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5,
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const catalogue = `${data.year}·${data.login.toUpperCase()}`;
 const displayName = data.name ?? data.login;
+const companions = data.companions;
+const companion = companions?.companions[0] ?? null;
+const others = companions?.companions.slice(1, 4) ?? [];
 ---
 <section class="plate-head wrap">
     <div class="meta">
@@ -134,6 +137,31 @@ const displayName = data.name ?? data.login;
         </ul>
       </div>
     </div>
+
+    {companions && companions.scanned > 0 && (
+      <div class="binary">
+        <h3 class="label">X. Binary companion</h3>
+        {companion ? (
+          <div class="binary-body">
+            <p class="binary-name">{companion.name}</p>
+            <p class="binary-line">
+              <span class="label kind">{companion.kind === "agent" ? "AI agent" : "Fellow observer"}</span>{" "}
+              Co-wrote <span class="num">{companion.commits}</span> of the <span class="num">{companions.scanned}</span> commits we read
+              {" "}(<span class="num">{pct(companion.commits / companions.scanned)}</span>).
+              {companions.agentCommits > 0 && companions.agentCommits !== companion.commits && <> AI agents helped with <span class="num">{pct(companions.agentCommits / companions.scanned)}</span> of them.</>}
+            </p>
+            {others.length > 0 && (
+              <p class="binary-others label">
+                Also in orbit: {others.map((o, i) => <>{i > 0 && " · "}{o.name} <span class="num">({o.commits})</span></>)}
+              </p>
+            )}
+          </div>
+        ) : (
+          <p class="binary-line">A solitary star: nobody signed as a co-author in the <span class="num">{companions.scanned}</span> commits we read.</p>
+        )}
+        <p class="binary-note">Read from <code>Co-authored-by</code> lines in your public commits on the default branch of your most active repositories. Agents that don't sign their commits, like inline autocomplete, leave no trace.</p>
+      </div>
+    )}
   </section>
 
   <section class="print wrap" aria-labelledby="print-title">
@@ -197,6 +225,26 @@ const displayName = data.name ?? data.login;
     color: var(--vermilion);
     border-bottom: 2px solid var(--vermilion);
   }
+  .binary {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .binary-name {
+    margin: 0.6rem 0 0.3rem;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    line-height: 1;
+    font-style: italic;
+    font-weight: 360;
+    letter-spacing: -0.02em;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+    color: var(--vermilion);
+  }
+  .binary-line { margin: 0; max-width: 46rem; font-size: 1.1rem; line-height: 1.55; color: var(--ink-2); }
+  .binary-line .kind { margin-right: 0.6rem; color: var(--ink); }
+  .binary-others { margin: 0.8rem 0 0; }
+  .binary-note { margin: 1.2rem 0 0; max-width: 46rem; font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); }
+  .binary-note code { font: 0.8rem var(--mono); }
   .observer { margin: 0 0 0.4rem; }
   .observer a { color: var(--vermilion); text-decoration: none; }
   h1 {
