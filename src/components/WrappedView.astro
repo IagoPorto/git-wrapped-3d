@@ -503,14 +503,17 @@ const others = companions?.companions.slice(1, 4) ?? [];
   .share-row button[hidden] { display: none; }
   .badge-snippet { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
   .badge-snippet img { display: block; width: 100%; max-width: 480px; height: auto; margin: 1rem 0; }
-  .snippet-row { display: flex; gap: 0.5rem; align-items: stretch; }
+  .snippet-row { display: flex; gap: 0.5rem; align-items: flex-start; }
   .snippet {
-    flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap;
+    flex: 1; min-width: 0;
+    /* Wrap the long Markdown line instead of scrolling sideways; break anywhere, URLs have no spaces. */
+    white-space: pre-wrap; overflow-wrap: anywhere;
     padding: 0.6rem 0.75rem; border: 1px solid var(--rule);
-    font: 0.72rem var(--mono); color: var(--ink-2);
+    font: 0.72rem/1.6 var(--mono); color: var(--ink-2);
+    user-select: all;
   }
   .copy {
-    padding: 0 1rem; border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    padding: 0.6rem 1rem; border: 1px solid var(--ink); background: transparent; color: var(--ink);
     font: 500 0.72rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
   }
 
