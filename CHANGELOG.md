@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - URLs have no trailing slash: `/demo` instead of `/demo/`.
 
 ### Fixed
+- The README-card snippet wraps onto several lines instead of scrolling sideways.
 - Missing space before the *Source* link in the footer.
 
 ## [0.1.0] - 2026-12-13
