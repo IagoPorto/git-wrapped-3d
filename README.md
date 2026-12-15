@@ -68,6 +68,7 @@ GitHub GraphQL API (public data only, 8 s timeout)
 ```
 
 - Only **public** profile data is used. No login, no private repos.
+- The in-code per-IP limit only slows down bursts. Real protection against someone burning the GitHub quota comes from the edge cache plus a **Cloudflare WAF rate-limiting rule** on `/u/*`, which lives in the Cloudflare dashboard, not in this repo.
 - Results are cached at the edge (Cloudflare Cache API) to stay well within GitHub's API rate limits: 6 h for the current year and 24 h for finished years, which barely change. Unknown users are cached as misses for 1 h.
 - The **binary companion** comes from `Co-authored-by` lines (and footers like *Generated with Claude Code*) in the user's own commits on the default branch of their 10 most active public repos, up to 100 commits each. Only names are shown, never emails. Agents that don't sign their commits, like inline autocomplete, can't be detected. If this second query fails, the page still renders without it.
 - The README card (`/u/<username>.svg`) reuses the same cached data. It's a self-contained SVG with every text XML-escaped, and requests from GitHub's image proxy (`github-camo`) skip the per-IP limit, since every README on GitHub shares its few IPs.
@@ -196,30 +197,15 @@ A **celestial atlas**, not a dashboard: aged paper, night-blue ink and a single 
 PRs are welcome! Please read [`AGENTS.md`](AGENTS.md) first. It contains the project conventions and **security rules** that apply to humans and AI agents alike.
 
 - Work in a branch (`feat/…`, `fix/…`, `chore/…`, `docs/…`) and open a pull request. Nothing is committed straight to `main`.
-- Update this README in the same PR whenever you change features, setup or the roadmap.
+- Update this README in the same PR whenever you change features or setup.
 - Add your change to the `Unreleased` section of [`CHANGELOG.md`](CHANGELOG.md). Releases bump the version in `package.json` ([SemVer](https://semver.org/)) and are tagged `vX.Y.Z`.
 - CI (type-check, tests, build, audit, secret scan, CodeQL) must be green before merging.
 
 Found a security issue? See [`SECURITY.md`](SECURITY.md).
 
-## 🗺️ Roadmap
+## 📌 Status
 
-- [x] Compute yearly stats (pure functions, checked against real data)
-- [x] Fetch live data from the GitHub API (on-demand page + edge cache)
-- [ ] Rate-limiting rule at the Cloudflare edge (WAF)
-- [x] Developer archetypes
-- [x] 3D celestial globe of the contribution year
-- [x] Planisphere (2D star chart)
-- [x] Year selector
-- [x] Binary companion (most frequent co-author, human or AI)
-- [x] SEO basics, favicons, social card and `llms.txt`
-- [x] Free downloadable chart card (PNG + SVG)
-- [x] Share buttons
-- [x] Profile README card (`/u/<username>.svg`)
-- [x] Live at [wrapped.iagoporto.com](https://wrapped.iagoporto.com), deployed on every merge
-- [ ] Per-user link previews (Open Graph image with the user's own sky)
-- [ ] Story-style walkthrough of the year
-- [ ] Launch 🚀
+The project is **finished** and stays online. Ideas and bug reports are welcome as [issues](https://github.com/IagoPorto/git-wrapped-3d/issues).
 
 ## ⚖️ Disclaimer
 
