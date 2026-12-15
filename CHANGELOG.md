@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
 ### Added
 - Share buttons next to the chart download: X, Bluesky and LinkedIn links with a ready-made post, plus the native share sheet (with the PNG card) where the browser supports it.
 - Profile README card: `/u/<username>.svg` (with `?theme=night` and `?year=YYYY`), a small self-contained SVG chart to embed in a GitHub profile, with a copyable snippet on each user page.
@@ -50,5 +52,6 @@ First working version: any public GitHub username gets a live wrapped.
 - Sample wrapped at `/demo` built from bundled public data.
 - Agent and security rules (`AGENTS.md`), CI with type-check, build, audit, gitleaks and CodeQL.
 
-[Unreleased]: https://github.com/IagoPorto/git-wrapped-3d/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/IagoPorto/git-wrapped-3d/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/IagoPorto/git-wrapped-3d/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/IagoPorto/git-wrapped-3d/releases/tag/v0.1.0
