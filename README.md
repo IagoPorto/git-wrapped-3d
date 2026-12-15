@@ -1,10 +1,16 @@
 <div align="center">
 
+<sub><b>English</b> · <a href="README.es.md">Español</a></sub>
+
 # 🌌 Git Wrapped 3D
 
-**Your year on GitHub, charted like the night sky.**
+### Your year on GitHub, charted like the night sky.
 
-Type any public GitHub username and get your year in code (contributions, streaks, languages, top repos and your developer archetype), drawn as a celestial atlas: an interactive 3D globe where every day is a star, plus a star chart you can download, share or put on your profile.
+Type any public GitHub username and get your year in code drawn as a **celestial atlas**: an interactive 3D globe where every day is a star, your streaks become constellations, and your favourite coding partner orbits you as a second star.
+
+**[✨ Chart your year → wrapped.iagoporto.com](https://wrapped.iagoporto.com)**
+
+Free · no sign-up · no cookies · open source
 
 [![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build)
 [![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
@@ -15,38 +21,65 @@ Type any public GitHub username and get your year in code (contributions, streak
 [![Version](https://img.shields.io/github/package-json/v/IagoPorto/git-wrapped-3d?label=version)](CHANGELOG.md)
 [![CodeQL](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml)
 
-### 👉 [wrapped.iagoporto.com](https://wrapped.iagoporto.com)
-
-<a href="https://wrapped.iagoporto.com/u/IagoPorto">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://wrapped.iagoporto.com/u/IagoPorto.svg?theme=night">
-    <img alt="Example card: a year of GitHub contributions charted as a star map" src="https://wrapped.iagoporto.com/u/IagoPorto.svg" width="480" height="180">
-  </picture>
-</a>
-
-Free, no sign-up, no cookies.
+<a href="https://wrapped.iagoporto.com"><img src="docs/screenshots/landing.jpg" alt="Git Wrapped home page: 'Your year in code, charted like the night sky', a username field and a sample star chart" width="900"></a>
 
 </div>
 
 ---
 
+## 🔭 A tour
+
+### The celestial globe
+
+Every day of the year is a star on a globe you can drag around. The bigger the star, the more you contributed that day. Your longest streak is drawn as a red constellation, and hovering a star tells you the date and count.
+
+<p align="center"><img src="docs/screenshots/globe.jpg" alt="3D celestial globe with dark stars for each day, a red constellation for the longest streak and a small red companion star with a comet tail" width="800"></p>
+
+### The observation log
+
+Your year in numbers: total contributions, longest chain, brightest night, busiest month and weekday, languages, the repos you worked on most, and your **developer archetype**. At the end comes your **binary companion**: whoever co-wrote most of your commits, an AI agent or a person. It also orbits the globe as a second star (the little red one above).
+
+<p align="center"><img src="docs/screenshots/observation-log.jpg" alt="Observation log with stat cards, a language bar chart, top repositories, other counts and the binary companion section showing Claude" width="800"></p>
+
+### Take your sky home
+
+The same sky flattened into a planisphere. Download it as a card (PNG to share, SVG to print at any size), share it in one click, or put a live mini chart on your GitHub profile.
+
+<p align="center"><img src="docs/screenshots/take-home.jpg" alt="Plate III: the 2D star chart next to download buttons, share buttons and the profile README card with its copyable snippet" width="800"></p>
+
+### On your GitHub profile
+
+Paste this in your profile README (swap in your username) and you get a card like the one below. It updates itself, and switches to a night version in GitHub's dark mode:
+
+```md
+[![My year in code](https://wrapped.iagoporto.com/u/<username>.svg)](https://wrapped.iagoporto.com/u/<username>)
+```
+
+<p align="center">
+  <a href="https://wrapped.iagoporto.com/u/IagoPorto">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://wrapped.iagoporto.com/u/IagoPorto.svg?theme=night">
+      <img alt="Live example card: a year of GitHub contributions charted as a star map" src="https://wrapped.iagoporto.com/u/IagoPorto.svg" width="480" height="180">
+    </picture>
+  </a>
+</p>
+
+Add `?theme=night` to force the dark card, or `?year=2025` for another year.
+
 ## ✨ Features
 
 - 🔎 **No sign-up.** Just type a public GitHub username.
-- 🌐 **Your year as a celestial globe.** Every day is a star: its size is how much you contributed, its position is the date and weekday. Drag to rotate, hover to read a star.
-- 🌟🌟 **Binary companion.** Who co-writes your commits most: an AI agent (Claude, Copilot, Cursor, Codex, Devin…) or a person. It orbits your globe as a second star, comet tail included.
-- 🗓️ **Any year.** Jump between every year since the account was created, each with its own shareable link.
+- 🌐 **Your year as a celestial globe.** Size is how much you contributed, position is the date and weekday. Drag to rotate, hover to read a star.
+- 🌟🌟 **Binary companion.** Your most frequent co-author, an AI agent (Claude, Copilot, Cursor, Codex, Devin…) or a person. It orbits the globe with a comet tail and slows down when you hover it.
+- 🗓️ **Any year.** Jump between every year since the account was created, each with its own link.
 - 📊 **Year in numbers.** Total contributions, longest streak, best day and month, PRs, reviews and issues.
-- 🧬 **Languages and top repos** you worked on this year.
-- 🎭 **Developer archetype.** Are you *The Marathoner*, *The Weekend Warrior* or *The Polyglot*? Computed from your activity with simple rules, no AI.
-- 🤖 **Agent-friendly.** Stable URLs (`/u/<username>`), stats as plain HTML text, a no-JS search form and an [`llms.txt`](public/llms.txt) that explains how to use the site.
-- 🗺️ **Free downloadable chart.** The same sky flattened into a 2D planisphere, as a 4:5 card with your name, numbers and archetype: PNG to share, SVG to print at any size. Made in your browser.
+- 🧬 **Languages and top repos** you worked on that year.
+- 🎭 **Developer archetype.** Are you *The Marathoner*, *The Weekend Warrior* or *The Polyglot*? Picked from your activity with simple rules, no AI.
+- 🗺️ **Free downloadable chart.** A 4:5 card with your name, numbers and archetype: PNG to share, SVG to print. Made in your browser.
 - 📣 **One-click sharing.** X, Bluesky and LinkedIn buttons with a ready-made post, or your phone's share sheet with the card attached.
-- 🏷️ **Profile README card.** `/u/<username>.svg` is a small live chart for your GitHub profile README (`?theme=night` for dark, `?year=YYYY` for another year). Each user page has the snippet ready to copy:
-  ```md
-  [![My year in code](https://wrapped.iagoporto.com/u/<username>.svg)](https://wrapped.iagoporto.com/u/<username>)
-  ```
+- 🏷️ **Profile README card.** `/u/<username>.svg`, a small live chart for your GitHub profile, with the snippet ready to copy on your page.
 - 🖼️ **Link previews** on X, LinkedIn, Bluesky and chat apps (Open Graph + Twitter card). For now every page shares the same preview image.
+- 🤖 **Agent-friendly.** Stable URLs (`/u/<username>`), stats as plain HTML text, a no-JS search form and an [`llms.txt`](public/llms.txt) that explains how to use the site.
 
 ## 🧱 How it works
 
@@ -127,7 +160,9 @@ Without a token, `/demo` still works and `/u/<username>` shows a friendly 503 pa
 
 Environment variables are documented in [`.env.example`](.env.example).
 
-### Deploying
+<details>
+<summary><b>Deploying</b></summary>
+
 
 The site runs on Cloudflare Workers at **[wrapped.iagoporto.com](https://wrapped.iagoporto.com)**. Name, domain and bindings live in [`cloudflare.config.ts`](cloudflare.config.ts). It's served on a custom domain only (`workersDev: false`), because the Cache API doesn't work on `*.workers.dev`.
 
@@ -141,7 +176,11 @@ The site runs on Cloudflare Workers at **[wrapped.iagoporto.com](https://wrapped
 
 **Manual deploy** (rarely needed): log in once with `npx cf auth login`, then run `npm run deploy`. Try `npx cf deploy --dry-run` first.
 
-### Project structure
+</details>
+
+<details>
+<summary><b>Project structure</b></summary>
+
 
 ```
 cloudflare.config.ts           # Worker name and bindings (declares the GITHUB_TOKEN secret)
@@ -177,6 +216,8 @@ public/
 └── _headers                   # security headers for static files
 ```
 
+</details>
+
 ## 🔎 SEO, sharing and agents
 
 - Every page has a description, canonical URL, Open Graph and Twitter `summary_large_image` tags, pointing at [`public/og.png`](public/og.png).
@@ -197,7 +238,7 @@ A **celestial atlas**, not a dashboard: aged paper, night-blue ink and a single 
 PRs are welcome! Please read [`AGENTS.md`](AGENTS.md) first. It contains the project conventions and **security rules** that apply to humans and AI agents alike.
 
 - Work in a branch (`feat/…`, `fix/…`, `chore/…`, `docs/…`) and open a pull request. Nothing is committed straight to `main`.
-- Update this README in the same PR whenever you change features or setup.
+- Update both READMEs (`README.md` in English, `README.es.md` in Spanish) in the same PR whenever you change features or setup.
 - Add your change to the `Unreleased` section of [`CHANGELOG.md`](CHANGELOG.md). Releases bump the version in `package.json` ([SemVer](https://semver.org/)) and are tagged `vX.Y.Z`.
 - CI (type-check, tests, build, audit, secret scan, CodeQL) must be green before merging.
 
