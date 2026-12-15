@@ -4,7 +4,7 @@
 
 **Your year on GitHub, charted like the night sky.**
 
-Type any public GitHub username and get your year in code (contributions, streaks, languages, top repos and your developer archetype), drawn as a celestial atlas: an interactive 3D globe where every day is a star, plus a printable star chart.
+Type any public GitHub username and get your year in code (contributions, streaks, languages, top repos and your developer archetype), drawn as a celestial atlas: an interactive 3D globe where every day is a star, plus a star chart you can download, share or put on your profile.
 
 [![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build)
 [![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
@@ -15,7 +15,16 @@ Type any public GitHub username and get your year in code (contributions, streak
 [![Version](https://img.shields.io/github/package-json/v/IagoPorto/git-wrapped-3d?label=version)](CHANGELOG.md)
 [![CodeQL](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml/badge.svg)](https://github.com/IagoPorto/git-wrapped-3d/actions/workflows/codeql.yml)
 
-🚧 **Work in progress.** Launching December 2026. Live charts work locally with a GitHub token; the public deployment is next.
+### 👉 [wrapped.iagoporto.com](https://wrapped.iagoporto.com)
+
+<a href="https://wrapped.iagoporto.com/u/IagoPorto">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://wrapped.iagoporto.com/u/IagoPorto.svg?theme=night">
+    <img alt="Example card: a year of GitHub contributions charted as a star map" src="https://wrapped.iagoporto.com/u/IagoPorto.svg" width="480" height="180">
+  </picture>
+</a>
+
+Free, no sign-up, no cookies.
 
 </div>
 
@@ -25,38 +34,44 @@ Type any public GitHub username and get your year in code (contributions, streak
 
 - 🔎 **No sign-up.** Just type a public GitHub username.
 - 🌐 **Your year as a celestial globe.** Every day is a star: its size is how much you contributed, its position is the date and weekday. Drag to rotate, hover to read a star.
-- 🗺️ **Printable planisphere.** The same sky, flattened into a 2D star chart you can frame.
 - 🌟🌟 **Binary companion.** Who co-writes your commits most: an AI agent (Claude, Copilot, Cursor, Codex, Devin…) or a person. It orbits your globe as a second star, comet tail included.
 - 🗓️ **Any year.** Jump between every year since the account was created, each with its own shareable link.
 - 📊 **Year in numbers.** Total contributions, longest streak, best day and month, PRs, reviews and issues.
 - 🧬 **Languages and top repos** you worked on this year.
 - 🎭 **Developer archetype.** Are you *The Marathoner*, *The Weekend Warrior* or *The Polyglot*? Computed from your activity with simple rules, no AI.
-- 🖼️ **Link previews** on X, LinkedIn, Bluesky and chat apps (Open Graph + Twitter card). Per-user cards are coming.
 - 🤖 **Agent-friendly.** Stable URLs (`/u/<username>`), stats as plain HTML text, a no-JS search form and an [`llms.txt`](public/llms.txt) that explains how to use the site.
-- 🏷️ **Profile README card.** `/u/<username>.svg` is a small live chart for your GitHub profile README (`?theme=night` for dark, `?year=YYYY` for another year):
+- 🗺️ **Free downloadable chart.** The same sky flattened into a 2D planisphere, as a 4:5 card with your name, numbers and archetype: PNG to share, SVG to print at any size. Made in your browser.
+- 📣 **One-click sharing.** X, Bluesky and LinkedIn buttons with a ready-made post, or your phone's share sheet with the card attached.
+- 🏷️ **Profile README card.** `/u/<username>.svg` is a small live chart for your GitHub profile README (`?theme=night` for dark, `?year=YYYY` for another year). Each user page has the snippet ready to copy:
   ```md
   [![My year in code](https://wrapped.iagoporto.com/u/<username>.svg)](https://wrapped.iagoporto.com/u/<username>)
   ```
-- 🖼️ **Free downloadable chart.** Your planisphere as a 4:5 card with your name, numbers and archetype: PNG to share, SVG to print at any size. Made in your browser, no sign-up, no cost. Share buttons (X, Bluesky, LinkedIn, or your phone's share sheet) come with a ready-made post.
+- 🖼️ **Link previews** on X, LinkedIn, Bluesky and chat apps (Open Graph + Twitter card). For now every page shares the same preview image.
 
 ## 🧱 How it works
 
 ```
-/u/<username> ──▶ Astro on a Cloudflare Worker
-                      │  1. validate username (400 if invalid)
-                      │  2. per-IP burst limit, opt-out list
-                      │  3. edge cache hit? ──▶ render
-                      ▼
-              GitHub GraphQL API (public data only, 8 s timeout)
-                      │
-                      ├─ 2nd query: your commit messages → co-authors
-                      ├─ normalize + cache (6 h this year, 24 h past years)
-                      └─ compute stats + archetype ──▶ render the 3D globe
+/u/<username>       (page)
+/u/<username>.svg   (README card)
+        │
+        ▼
+Astro on a Cloudflare Worker
+        │  1. validate username (400 if invalid)
+        │  2. per-IP burst limit, opt-out list
+        │  3. edge cache hit? ──▶ render
+        ▼
+GitHub GraphQL API (public data only, 8 s timeout)
+        │
+        ├─ 2nd query: your commit messages → co-authors
+        ├─ normalize + cache (6 h this year, 24 h past years)
+        └─ compute stats + archetype ──▶ render the 3D globe or the SVG card
 ```
 
 - Only **public** profile data is used. No login, no private repos.
 - Results are cached at the edge (Cloudflare Cache API) to stay well within GitHub's API rate limits: 6 h for the current year and 24 h for finished years, which barely change. Unknown users are cached as misses for 1 h.
 - The **binary companion** comes from `Co-authored-by` lines (and footers like *Generated with Claude Code*) in the user's own commits on the default branch of their 10 most active public repos, up to 100 commits each. Only names are shown, never emails. Agents that don't sign their commits, like inline autocomplete, can't be detected. If this second query fails, the page still renders without it.
+- The README card (`/u/<username>.svg`) reuses the same cached data. It's a self-contained SVG with every text XML-escaped, and requests from GitHub's image proxy (`github-camo`) skip the per-IP limit, since every README on GitHub shares its few IPs.
+- The downloadable card and the share image are drawn **in the browser** from the page's own chart, so they cost no server time.
 - Every error has its own page and status: invalid username (400), not found or opted out (404), too many requests (429), GitHub unreachable (503).
 - Security headers (strict CSP with `script-src 'self'`, `nosniff`, `frame-ancestors 'none'`…) are set on every page.
 
@@ -96,7 +111,7 @@ Without a token, `/demo` still works and `/u/<username>` shows a friendly 503 pa
 |---|---|
 | `npm run dev` | Start the dev server |
 | `npm run check` | Type-check the project |
-| `npm test` | Unit tests (stats, archetypes, GitHub fetching, security headers) |
+| `npm test` | Unit tests (stats, archetypes, GitHub fetching, co-authors, README card, security headers) |
 | `npm run build` | Production build for Cloudflare Workers |
 | `npm run deploy` | Build and deploy to Cloudflare (`cf deploy`) |
 
@@ -105,6 +120,7 @@ Without a token, `/demo` still works and `/u/<username>` shows a friendly 503 pa
 | `/` | Landing page with the username search and a sample star chart |
 | `/u/<username>` | The live wrapped for any public GitHub user, for the current year (needs `GITHUB_TOKEN`) |
 | `/u/<username>/<year>` | The same for any year from when the account was created (2008 at the earliest) to now. The page links to every available year |
+| `/u/<username>.svg` | Small SVG card for profile READMEs. Optional `?theme=night` and `?year=YYYY` |
 | `/u?u=<username>` | Form fallback without JavaScript: redirects to `/u/<username>` |
 | `/demo` | A full wrapped built from a bundled sample of public data, works with no token |
 
@@ -114,11 +130,15 @@ Environment variables are documented in [`.env.example`](.env.example).
 
 The site runs on Cloudflare Workers at **[wrapped.iagoporto.com](https://wrapped.iagoporto.com)**. Name, domain and bindings live in [`cloudflare.config.ts`](cloudflare.config.ts). It's served on a custom domain only (`workersDev: false`), because the Cache API doesn't work on `*.workers.dev`.
 
-1. Log in once: `npx cf auth login`.
-2. Deploy: `npm run deploy`. The first deploy creates the Worker and the `wrapped` DNS record.
-3. Add the GitHub token as a secret in the dashboard: **Workers & Pages → git-wrapped-3d → Settings → Variables and Secrets → Add → Secret**, named `GITHUB_TOKEN`. Use a separate token from your local one. Don't pass it on the command line, where it would end up in your shell history.
+**Automatic deploys (how it runs today).** The Worker is connected to this repo with Cloudflare **Workers Builds**:
 
-Try a dry run first with `npx cf deploy --dry-run`.
+- Every merge to `main` builds and deploys on its own, in about 1–3 minutes.
+- Every PR gets a *Workers Builds* check that must pass, like the rest of CI.
+- Build command: `npm run build`. Deploy command: `npx cf deploy --prebuilt --force`. `--force` is needed because the dashboard's settings and `cloudflare.config.ts` otherwise clash and abort the deploy.
+- The custom domain `wrapped.iagoporto.com` was added by hand under **Settings → Domains & Routes**.
+- The GitHub token is a secret set in the dashboard: **Workers & Pages → git-wrapped-3d → Settings → Variables and Secrets → Add → Secret**, named `GITHUB_TOKEN`. Use a separate token from your local one, and never pass it on the command line, where it would end up in your shell history.
+
+**Manual deploy** (rarely needed): log in once with `npx cf auth login`, then run `npm run deploy`. Try `npx cf deploy --dry-run` first.
 
 ### Project structure
 
@@ -127,7 +147,7 @@ cloudflare.config.ts           # Worker name and bindings (declares the GITHUB_T
 src/
 ├── components/
 │   ├── CelestialGlobe.astro   # interactive 3D globe (Three.js)
-│   ├── Planisphere.astro      # 2D printable star chart (SVG)
+│   ├── Planisphere.astro      # 2D star chart (SVG)
 │   ├── WrappedView.astro      # the full wrapped for one user
 │   └── ErrorPlate.astro       # error pages in the atlas style
 ├── lib/
@@ -135,6 +155,8 @@ src/
 │   ├── fetchYear.ts           # validation, cache, GitHub call, error mapping
 │   ├── stats.ts               # pure stats + rule-based archetypes
 │   ├── companions.ts          # co-author detection (AI agents and people)
+│   ├── badge.ts               # SVG card for profile READMEs (pure)
+│   ├── chartCard.ts           # browser-only: downloadable PNG/SVG card
 │   ├── edgeCache.ts           # Cloudflare Cache API adapter
 │   ├── rateLimit.ts           # per-IP burst limiter
 │   ├── securityHeaders.ts     # CSP and friends (mirrored in public/_headers)
@@ -143,7 +165,7 @@ src/
 ├── data/fixtures/             # public-data samples used in development and tests
 ├── layouts/Base.astro
 ├── middleware.ts              # adds security headers to on-demand pages
-├── pages/                     # /, /demo, /u, /u/[username]/[...year], 404
+├── pages/                     # /, /demo, /u, /u/[username]/[...year], /u/[username].svg, 404
 └── styles/global.css          # design tokens: paper, ink, vermilion
 public/
 ├── favicon.svg / favicon.ico  # icon (globe + vermilion star), plus PNGs for iOS/Android
@@ -184,15 +206,19 @@ Found a security issue? See [`SECURITY.md`](SECURITY.md).
 
 - [x] Compute yearly stats (pure functions, checked against real data)
 - [x] Fetch live data from the GitHub API (on-demand page + edge cache)
-- [x] Deploy config for Cloudflare Workers (`wrapped.iagoporto.com`)
 - [ ] Rate-limiting rule at the Cloudflare edge (WAF)
 - [x] Developer archetypes
 - [x] 3D celestial globe of the contribution year
-- [x] Printable planisphere (2D star chart)
-- [ ] Story-style walkthrough of the year
+- [x] Planisphere (2D star chart)
+- [x] Year selector
+- [x] Binary companion (most frequent co-author, human or AI)
 - [x] SEO basics, favicons, social card and `llms.txt`
-- [ ] Per-user shareable card (Open Graph image with the user's own sky)
 - [x] Free downloadable chart card (PNG + SVG)
+- [x] Share buttons
+- [x] Profile README card (`/u/<username>.svg`)
+- [x] Live at [wrapped.iagoporto.com](https://wrapped.iagoporto.com), deployed on every merge
+- [ ] Per-user link previews (Open Graph image with the user's own sky)
+- [ ] Story-style walkthrough of the year
 - [ ] Launch 🚀
 
 ## ⚖️ Disclaimer
