@@ -47,6 +47,8 @@ if (result.ok) {
 const stats = result.ok ? computeStats(result.data) : null;
 const years = result.ok ? availableYears(result.data.joinedYear) : [];
 const failure = result.ok ? null : { code: result.error.replace("_", " "), ...ERRORS[result.error] };
+// Prefill the search with what they typed, so a typo is one edit away. Not for opted-out profiles.
+const retry = !result.ok && result.error !== "opted_out" ? username.slice(0, 39) : undefined;
 ---
 
 {result.ok && stats && (
@@ -60,6 +62,6 @@ const failure = result.ok ? null : { code: result.error.replace("_", " "), ...ER
 )}
 {failure && (
   <Base title="Observation failed · Git Wrapped" noindex>
-    <ErrorPlate code={failure.code} title={failure.title} message={failure.message} />
+    <ErrorPlate code={failure.code} title={failure.title} message={failure.message} value={retry} />
   </Base>
 )}

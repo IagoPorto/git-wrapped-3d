@@ -1,0 +1,111 @@
+---
+// The "chart a GitHub user" form, shared by the landing page and the error plates.
+// Works without JavaScript through /u?u=name; with JS it validates first and skips the redirect.
+interface Props {
+  /** Prefix for element ids, so the form can appear on any page without clashes. */
+  id?: string;
+  /** Text for the submit button. */
+  cta?: string;
+  /** Value to prefill, e.g. the username that just failed. */
+  value?: string;
+  /** Show the privacy hint under the field. */
+  hint?: boolean;
+}
+const { id = "observe", cta = "Chart my year", value, hint = true } = Astro.props;
+---
+
+<form class="observe" action="/u" method="get" id={id} data-observe role="search" aria-label="Chart a GitHub user's year">
+  <label for={`${id}-username`} class="label">Observer <span class="sr-only">(GitHub username)</span></label>
+  <div class="field">
+    <span class="prefix num">github.com/</span>
+    <input
+      id={`${id}-username`}
+      name="u"
+      type="text"
+      inputmode="text"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      required
+      maxlength="39"
+      pattern="[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}"
+      placeholder="your-username"
+      value={value}
+      aria-describedby={hint ? `${id}-hint` : undefined}
+    />
+    <button type="submit">{cta} <span aria-hidden="true">→</span></button>
+  </div>
+  <p class="error-msg" role="alert" data-observe-error hidden>That doesn't look like a GitHub username. Letters, numbers and single hyphens only.</p>
+  {hint && <p class="hint label" id={`${id}-hint`}>Public profiles only · no login · forgotten within 24 h</p>}
+</form>
+
+<script>
+  const invalidFromServer = new URLSearchParams(location.search).get("error") === "invalid";
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-observe]")) {
+    const input = form.querySelector("input") as HTMLInputElement;
+    const err = form.querySelector<HTMLElement>("[data-observe-error]");
+    if (invalidFromServer && err) err.hidden = false;
+    form.addEventListener("submit", (e) => {
+      input.value = input.value.trim().replace(/^@/, "");
+      e.preventDefault();
+      if (!input.checkValidity()) {
+        if (err) err.hidden = false;
+        input.focus();
+        return;
+      }
+      location.href = `/u/${encodeURIComponent(input.value)}`;
+    });
+  }
+</script>
+
+<style>
+  .observe { max-width: 34rem; }
+  .observe > .label { display: block; margin-bottom: 0.5rem; }
+  .field {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--ink);
+    background: rgb(255 255 255 / 0.25);
+  }
+  .prefix {
+    display: flex;
+    align-items: center;
+    padding-left: 0.85rem;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    user-select: none;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.95rem 0.5rem 0.95rem 0.15rem;
+    border: 0;
+    background: transparent;
+    font: 500 1rem var(--mono);
+    color: var(--ink);
+  }
+  input::placeholder { color: rgb(27 35 64 / 0.35); }
+  input:focus { outline: none; }
+  .field:focus-within { box-shadow: 4px 4px 0 var(--ink); }
+  button {
+    padding: 0 1.25rem;
+    border: 0;
+    border-left: 1px solid var(--ink);
+    background: var(--vermilion);
+    color: var(--paper);
+    font: 500 0.82rem var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--ink); }
+  .hint { margin-top: 0.8rem; font-size: 0.62rem; }
+  .error-msg { margin: 0.7rem 0 0; color: var(--vermilion); font-size: 0.95rem; }
+
+  @media (max-width: 480px) {
+    .prefix { display: none; }
+    input { padding-left: 0.85rem; }
+    button { padding: 0 0.85rem; letter-spacing: 0.04em; }
+  }
+</style>

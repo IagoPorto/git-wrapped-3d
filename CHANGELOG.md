@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- Error pages, including the 404, now have the username search built in (prefilled with what you typed, so a typo is one edit away) and a lost star that wanders around the reticle. It stays still if you prefer reduced motion.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added
