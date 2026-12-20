@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import ObserveForm from "../components/ObserveForm.astro";
 import Planisphere from "../components/Planisphere.astro";
 import { demoData, demoStats } from "../lib/demo";
 ---
@@ -37,29 +38,7 @@ import { demoData, demoStats } from "../lib/demo";
         Your longest streak turns into a constellation. Type a GitHub username and we'll plot the whole year.
       </p>
 
-      <form class="observe" action="/u" method="get" id="observe" role="search" aria-label="Chart a GitHub user's year">
-        <label for="username" class="label">Observer <span class="sr-only">(GitHub username)</span></label>
-        <div class="field">
-          <span class="prefix num">github.com/</span>
-          <input
-            id="username"
-            name="u"
-            type="text"
-            inputmode="text"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            required
-            maxlength="39"
-            pattern="[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}"
-            placeholder="your-username"
-            aria-describedby="form-hint"
-          />
-          <button type="submit">Chart my year <span aria-hidden="true">→</span></button>
-        </div>
-        <p class="error-msg" id="form-error" role="alert" hidden>That doesn't look like a GitHub username. Letters, numbers and single hyphens only.</p>
-        <p class="hint label" id="form-hint">Public profiles only · no login · forgotten within 24 h</p>
-      </form>
+      <ObserveForm />
     </div>
 
     <div class="specimen">
@@ -95,23 +74,6 @@ import { demoData, demoStats } from "../lib/demo";
   </section>
 </Base>
 
-<script>
-  const form = document.getElementById("observe") as HTMLFormElement | null;
-  const err = document.getElementById("form-error");
-  if (new URLSearchParams(location.search).get("error") === "invalid" && err) err.hidden = false;
-  form?.addEventListener("submit", (e) => {
-    const input = form.querySelector("input") as HTMLInputElement;
-    input.value = input.value.trim().replace(/^@/, "");
-    e.preventDefault();
-    if (!input.checkValidity()) {
-      if (err) err.hidden = false;
-      input.focus();
-      return;
-    }
-    location.href = `/u/${encodeURIComponent(input.value)}`;
-  });
-</script>
-
 <style>
   .hero {
     display: grid;
@@ -142,50 +104,6 @@ import { demoData, demoStats } from "../lib/demo";
     font-variation-settings: "opsz" 14;
     color: var(--ink-2);
   }
-
-  .observe { max-width: 34rem; }
-  .observe > .label { display: block; margin-bottom: 0.5rem; }
-  .field {
-    display: flex;
-    align-items: stretch;
-    border: 1px solid var(--ink);
-    background: rgb(255 255 255 / 0.25);
-  }
-  .prefix {
-    display: flex;
-    align-items: center;
-    padding-left: 0.85rem;
-    font-size: 0.95rem;
-    color: var(--ink-soft);
-    user-select: none;
-  }
-  input {
-    flex: 1;
-    min-width: 0;
-    padding: 0.95rem 0.5rem 0.95rem 0.15rem;
-    border: 0;
-    background: transparent;
-    font: 500 1rem var(--mono);
-    color: var(--ink);
-  }
-  input::placeholder { color: rgb(27 35 64 / 0.35); }
-  input:focus { outline: none; }
-  .field:focus-within { box-shadow: 4px 4px 0 var(--ink); }
-  button {
-    padding: 0 1.25rem;
-    border: 0;
-    border-left: 1px solid var(--ink);
-    background: var(--vermilion);
-    color: var(--paper);
-    font: 500 0.82rem var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  button:hover { background: var(--ink); }
-  .hint { margin-top: 0.8rem; font-size: 0.62rem; }
-  .error-msg { margin: 0.7rem 0 0; color: var(--vermilion); font-size: 0.95rem; }
 
   .specimen { justify-self: center; width: 100%; max-width: 600px; }
 
@@ -229,10 +147,5 @@ import { demoData, demoStats } from "../lib/demo";
   @media (max-width: 900px) {
     .hero { grid-template-columns: minmax(0, 1fr); }
     .legend ol { grid-template-columns: 1fr; gap: 1.75rem; }
-  }
-  @media (max-width: 480px) {
-    .prefix { display: none; }
-    input { padding-left: 0.85rem; }
-    button { padding: 0 0.85rem; letter-spacing: 0.04em; }
   }
 </style>

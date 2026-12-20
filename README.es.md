@@ -108,7 +108,7 @@ API GraphQL de GitHub (solo datos públicos, timeout de 8 s)
 - La **estrella compañera** sale de las líneas `Co-authored-by` (y de pies como *Generated with Claude Code*) en los commits del propio usuario, en la rama principal de sus 10 repos públicos más activos, hasta 100 commits por repo. Solo se muestran nombres, nunca emails. Los agentes que no firman sus commits, como el autocompletado en línea, no se pueden detectar. Si esta segunda consulta falla, la página se muestra igual, sin esa sección.
 - La tarjeta del README (`/u/<username>.svg`) reutiliza los mismos datos cacheados. Es un SVG autocontenido con todo el texto escapado, y las peticiones del proxy de imágenes de GitHub (`github-camo`) se saltan el límite por IP, porque todos los README de GitHub comparten sus pocas IPs.
 - La tarjeta descargable y la imagen para compartir se dibujan **en el navegador** a partir de la carta de la propia página, así que no gastan tiempo de servidor.
-- Cada error tiene su propia página y código: usuario no válido (400), no encontrado o excluido (404), demasiadas peticiones (429), GitHub no responde (503).
+- Cada error tiene su propia página y código: usuario no válido (400), no encontrado o excluido (404), demasiadas peticiones (429), GitHub no responde (503). Todas llevan el buscador de usuario, relleno con lo que escribiste, y una estrella perdida que vaga por la retícula.
 - Todas las páginas llevan cabeceras de seguridad (CSP estricta con `script-src 'self'`, `nosniff`, `frame-ancestors 'none'`…).
 
 ## 🛠️ Tecnologías
@@ -189,7 +189,8 @@ src/
 │   ├── CelestialGlobe.astro   # globo 3D interactivo (Three.js)
 │   ├── Planisphere.astro      # carta estelar 2D (SVG)
 │   ├── WrappedView.astro      # el wrapped completo de un usuario
-│   └── ErrorPlate.astro       # páginas de error con estilo de atlas
+│   ├── ErrorPlate.astro       # páginas de error con estilo de atlas
+│   └── ObserveForm.astro      # buscador de usuario, en la portada y en los errores
 ├── lib/
 │   ├── github.ts              # consulta GraphQL, tipos y normalización
 │   ├── fetchYear.ts           # validación, caché, llamada a GitHub y errores

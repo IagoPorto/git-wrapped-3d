@@ -106,7 +106,7 @@ GitHub GraphQL API (public data only, 8 s timeout)
 - The **binary companion** comes from `Co-authored-by` lines (and footers like *Generated with Claude Code*) in the user's own commits on the default branch of their 10 most active public repos, up to 100 commits each. Only names are shown, never emails. Agents that don't sign their commits, like inline autocomplete, can't be detected. If this second query fails, the page still renders without it.
 - The README card (`/u/<username>.svg`) reuses the same cached data. It's a self-contained SVG with every text XML-escaped, and requests from GitHub's image proxy (`github-camo`) skip the per-IP limit, since every README on GitHub shares its few IPs.
 - The downloadable card and the share image are drawn **in the browser** from the page's own chart, so they cost no server time.
-- Every error has its own page and status: invalid username (400), not found or opted out (404), too many requests (429), GitHub unreachable (503).
+- Every error has its own page and status: invalid username (400), not found or opted out (404), too many requests (429), GitHub unreachable (503). Each one has the username search built in, prefilled with what you typed, and a lost star wandering the reticle.
 - Security headers (strict CSP with `script-src 'self'`, `nosniff`, `frame-ancestors 'none'`…) are set on every page.
 
 ## 🛠️ Tech stack
@@ -189,7 +189,8 @@ src/
 │   ├── CelestialGlobe.astro   # interactive 3D globe (Three.js)
 │   ├── Planisphere.astro      # 2D star chart (SVG)
 │   ├── WrappedView.astro      # the full wrapped for one user
-│   └── ErrorPlate.astro       # error pages in the atlas style
+│   ├── ErrorPlate.astro       # error pages in the atlas style
+│   └── ObserveForm.astro      # username search, on the landing and error pages
 ├── lib/
 │   ├── github.ts              # GraphQL query, types, normalization
 │   ├── fetchYear.ts           # validation, cache, GitHub call, error mapping

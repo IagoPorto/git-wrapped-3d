@@ -1,36 +1,63 @@
 ---
+import ObserveForm from "./ObserveForm.astro";
+
 interface Props {
   code: string;
   title: string;
   message: string;
+  /** Username to prefill in the search form, e.g. the one that just failed. */
+  value?: string;
 }
-const { code, title, message } = Astro.props;
+const { code, title, message, value } = Astro.props;
 ---
 
 <section class="error wrap">
   <p class="label">Observation failed · {code}</p>
   <h1>{title}</h1>
   <p class="msg">{message}</p>
-  <a class="back" href="/">← Chart another sky</a>
+  <div class="search">
+    <ObserveForm id="lost" cta="Chart it" value={value} hint={false} />
+  </div>
+  <a class="back" href="/">← Back to the atlas</a>
   <svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <linearGradient id="lost-trail" gradientUnits="userSpaceOnUse" x1="58" y1="65" x2="100" y2="45">
+        <stop offset="0" stop-color="var(--vermilion)" stop-opacity="0" />
+        <stop offset="1" stop-color="var(--vermilion)" stop-opacity="0.7" />
+      </linearGradient>
+    </defs>
     <circle cx="100" cy="100" r="90" fill="none" stroke="var(--ink)" stroke-width="0.8" />
     <circle cx="100" cy="100" r="60" fill="none" stroke="var(--rule)" stroke-width="0.8" stroke-dasharray="2 4" />
     <circle cx="100" cy="100" r="30" fill="none" stroke="var(--rule)" stroke-width="0.8" stroke-dasharray="2 4" />
     <path d="M100 10v180M10 100h180" stroke="var(--rule)" stroke-width="0.6" />
-    <circle cx="100" cy="100" r="2" fill="var(--vermilion)" />
+    <!-- Where the star should be: an empty mark at the centre. -->
+    <g class="empty">
+      <circle cx="100" cy="100" r="6" fill="none" stroke="var(--vermilion)" stroke-width="0.7" stroke-dasharray="1.5 2" />
+      <path d="M100 89v4M100 107v4M89 100h4M107 100h4" stroke="var(--vermilion)" stroke-width="0.7" />
+    </g>
+    <!-- The lost star, wandering around the reticle with a fading trail. -->
+    <g class="orbit">
+      <g class="drift">
+        <path d="M57.9 64.6A55 55 0 0 1 100 45" fill="none" stroke="url(#lost-trail)" stroke-width="0.9" stroke-dasharray="1 2.5" stroke-linecap="round" />
+        <g class="star">
+          <circle cx="100" cy="45" r="5" fill="var(--vermilion)" opacity="0.12" />
+          <path d="M100 39.5Q100.9 44.1 105.5 45Q100.9 45.9 100 50.5Q99.1 45.9 94.5 45Q99.1 44.1 100 39.5Z" fill="var(--vermilion)" />
+        </g>
+      </g>
+    </g>
   </svg>
 </section>
 
 <style>
   .error {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-columns: minmax(0, 1fr) 240px;
     column-gap: 3rem;
     align-items: center;
     padding-block: clamp(3rem, 10vw, 7rem);
   }
   .error > :not(svg) { grid-column: 1; }
-  svg { grid-column: 2; grid-row: 1 / span 4; width: 100%; }
+  svg { grid-column: 2; grid-row: 1 / span 5; width: 100%; overflow: visible; }
   h1 {
     margin: 0.8rem 0 1rem;
     font-size: clamp(2.4rem, 6vw, 4.5rem);
@@ -41,9 +68,40 @@ const { code, title, message } = Astro.props;
     font-variation-settings: "opsz" 144, "SOFT" 80, "WONK" 1;
   }
   .msg { max-width: 34rem; font-size: 1.15rem; line-height: 1.55; color: var(--ink-2); margin: 0 0 2rem; }
-  .back { font: 500 0.82rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .search { margin-bottom: 1.75rem; }
+  .back { justify-self: start; font: 500 0.75rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+
+  /* The star circles the reticle at an uneven pace, drifting in and out and twinkling. */
+  .orbit, .drift, .star { transform-box: view-box; }
+  .orbit { transform-origin: 100px 100px; animation: orbit 48s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+  .drift { animation: drift 9s ease-in-out infinite alternate; }
+  .star { transform-origin: 100px 45px; animation: twinkle 3.2s ease-in-out infinite; }
+  .empty { animation: blink 4s ease-in-out infinite; }
+  @keyframes orbit {
+    0% { transform: rotate(0deg); }
+    30% { transform: rotate(140deg); }
+    45% { transform: rotate(150deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes drift {
+    from { transform: translateY(-6px); }
+    to { transform: translateY(14px); }
+  }
+  @keyframes twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    50% { transform: scale(0.72) rotate(45deg); opacity: 0.7; }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 0.35; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orbit, .drift, .star, .empty { animation: none; }
+    .orbit { transform: rotate(38deg); }
+  }
+
   @media (max-width: 700px) {
     .error { grid-template-columns: minmax(0, 1fr); }
-    svg { display: none; }
+    svg { grid-column: 1; grid-row: 1; width: 140px; margin-bottom: 1.5rem; }
   }
 </style>
