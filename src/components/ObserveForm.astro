@@ -1,6 +1,8 @@
 ---
 // The "chart a GitHub user" form, shared by the landing page and the error plates.
-// Works without JavaScript through /u?u=name; with JS it validates first and skips the redirect.
+// Works without JavaScript through /u?u=name (the server trims and validates). With JS it
+// validates first and skips the redirect. `novalidate` lets our script strip a leading "@"
+// and spaces before checking, instead of the browser rejecting them outright.
 interface Props {
   /** Prefix for element ids, so the form can appear on any page without clashes. */
   id?: string;
@@ -14,7 +16,7 @@ interface Props {
 const { id = "observe", cta = "Chart my year", value, hint = true } = Astro.props;
 ---
 
-<form class="observe" action="/u" method="get" id={id} data-observe role="search" aria-label="Chart a GitHub user's year">
+<form class="observe" action="/u" method="get" id={id} data-observe novalidate role="search" aria-label="Chart a GitHub user's year">
   <label for={`${id}-username`} class="label">Observer <span class="sr-only">(GitHub username)</span></label>
   <div class="field">
     <span class="prefix num">github.com/</span>
